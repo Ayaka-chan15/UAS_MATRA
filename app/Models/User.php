@@ -3,15 +3,17 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
+    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
+    public const ROLE_ADMIN = 'ADMIN';
+    public const ROLE_PJ = 'PJ';
 
     /**
      * The attributes that are mass assignable.
@@ -22,6 +24,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'phone',
+        'role',
     ];
 
     /**
@@ -45,5 +49,31 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function pjs(): HasMany
+    {
+        return $this->hasMany(Pj::class, 'user_id', 'id');
+    }
+    public function confirmedOccurrences(): HasMany
+    {
+        return $this->hasMany(ScheduleOccurrence::class, 'confirmed_by', 'id');
+    }
+    public function bookingRequests(): HasMany
+    {
+        return $this->hasMany(BookingRequest::class, 'requested_by', 'id');
+    }
+    public function reviewedBookings(): HasMany
+    {
+        return $this->hasMany(BookingRequest::class, 'reviewed_by', 'id');
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+    public function isPj(): bool
+    {
+        return $this->role === self::ROLE_PJ;
     }
 }

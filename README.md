@@ -7,6 +7,18 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Log pengerjaan controller
+
+### 28 November 2026
+
+- Menambahkan login dan logout berbasis sesi Laravel, serta pembatasan akses Admin dan PJ.
+- Melengkapi CRUD akun, mata kuliah, dosen, ruang, dan penugasan PJ.
+- Menambahkan jadwal mingguan, konfirmasi PJ, dan pelepasan otomatis slot yang belum dikonfirmasi sampai H-1 pukul 23:59 WIB.
+- Menambahkan pengajuan dan review booking. Persetujuan menetapkan slot sebagai `RESERVED` dan menolak permintaan pesaing dalam satu transaksi.
+- Menyediakan API publik untuk ruang dan pertemuan, serta dashboard sesuai role.
+
+Pengujian mencakup sesi dan pembatasan role lewat Postman CLI, validasi CRUD, dan dua persetujuan booking bersamaan pada MariaDB terpisah. Hanya satu booking berhasil disetujui.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

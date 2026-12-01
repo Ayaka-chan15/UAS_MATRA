@@ -41,7 +41,6 @@ class OccurrenceWindow
     public static function isBookable(ScheduleOccurrence $occurrence, CarbonInterface $at): bool
     {
         return self::statusAt($occurrence, $at) === ScheduleOccurrence::STATUS_AVAILABLE
-            && $occurrence->occurrence_date->toDateString() === $at->toDateString()
             && self::startsAt($occurrence)->gt($at);
     }
 }

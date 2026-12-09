@@ -46,6 +46,41 @@
        <p class="RKdesk">Periksa jadwal dan status kelas. Sesuaikan Fasilitas Kelas Dengan Kebutuhan.</p>
     </main>
 
+    <form class="searchRuang" id="form" novalidate>
+        <div class="field">
+            <label class="GGayam" for="type">
+                Jenis fasilitas
+            </label>
+            <select class="diddy" id="type">
+                <option value="all">Semua fasilitas</option>
+                <option value="kelas">Ruang kuliah</option>
+                <option value="lab">Lab komputer</option>
+            </select>
+        </div>
+        <div class="field">
+            <label class="GGayam" for="date">
+                Tanggal
+            </label>
+            <input class="diddy" type="date" id="date" required>
+        </div>
+        <div class="field">
+            <label class="GGayam" for="start">
+                Waktu mulai
+            </label>
+            <input class="diddy" type="time" id="start" required>
+        </div>
+        <div class="field">
+            <label class="GGayam" for="end">
+                Waktu selesai
+            </label>
+            <input class="diddy" type="time" id="end" required>
+        </div>
+        <div class="btn-wrap">
+            <span class="GGayam" >Temukan slot yang sesuai</span>
+            <button class="btn-GGayam" type="submit">Cari ketersediaan</button>
+        </div>
+    </form>
+  
     <main class="displayKelas">
         <a href="" class="Kelas">
             <div class="kelas-gambar">
@@ -60,7 +95,32 @@
             </div>
             <p class="tikus"> 2 November 2026 · 09:00–11:00 WIB </p>
         </a>
-        
+        <a href="" class="Kelas">
+            <div class="kelas-gambar">
+                <img class="kelas-gambar-gambar" src="assets/ruang-kuliah.webp" alt="">
+            </div>
+            <p class="ayam">Ruang Kuliah</p>
+            <h3 class="kucing">GDS ---</h3>
+            <p class="anjing">Gedung Dewi Sartika</p>
+            <div class="singa">
+                <i class="fas fa-map-marker-alt"></i>
+                <p class="anjing">Lantai - 00</p>
+            </div>
+            <p class="tikus"> 2 November 2026 · 09:00–11:00 WIB </p>
+        </a>
+        <a href="" class="Kelas">
+            <div class="kelas-gambar">
+                <img class="kelas-gambar-gambar" src="assets/ruang-kuliah.webp" alt="">
+            </div>
+            <p class="ayam">Ruang Kuliah</p>
+            <h3 class="kucing">GDS ---</h3>
+            <p class="anjing">Gedung Dewi Sartika</p>
+            <div class="singa">
+                <i class="fas fa-map-marker-alt"></i>
+                <p class="anjing">Lantai - 00</p>
+            </div>
+            <p class="tikus"> 2 November 2026 · 09:00–11:00 WIB </p>
+        </a>
     </main>
 
 <footer>

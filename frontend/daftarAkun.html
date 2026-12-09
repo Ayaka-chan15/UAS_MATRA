@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="in">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matra</title>
+    <script src="index.js" defer></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="topbar">
+        <div>
+            <span>Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Negri Jakarta</span>
+        </div>
+    </div>
+
+    <header>
+        <div class="KiriHeader">
+            <img class="imgMatra" src="assets/matra-logo.svg" alt="Logo Matra">
+            <a href="index.html" class="Matra">Matra</a>
+        </div>
+        <div class="KananHeader">
+            <nav>
+                <a href="index.html">Beranda</a>
+                <a href="cariRuang&Lab.html">Cari Ruang & Lab</a>
+                <a href="layananKampus.html">Layanan Kampus</a>
+                <a href="FAQ.html">FAQ</a>
+            </nav>
+            <div class="actions">
+                <button class="btn-pj" id="btnPJ" type="button" onclick="moveToLoginPage()">Masuk Sebagai PJ</button>
+                <button class="menu-btn" id="menuBtn" type="button">☰</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="wadah">
+       <p class="RKTop">
+        <a class="fromBeranda" href="index.html">Beranda</a>
+        <span>/</span>
+        <a class="fromBeranda" href="loginPJ.html">Login PJ</a>
+        <span>/</span>
+        <span class="current">Daftar Akun PJ</span>
+       </p>
+    </main>
+    
+    <div class="container">
+        <div class="content-daftar">
+            <div class="contact-info">
+                <h3 class="info-title">Selamat datang PJ</h3>
+                <div class="gambar-info" aria-label="Ilustrasi mahasiswa MATRA">
+                    <img class="tokoh-utama-info" src="assets/main.webp" alt="#">
+                </div>
+            </div>
+
+            <div class="card-login">
+                <div class="card-login-login">
+                    <form action="#" class="form-login" autocomplete="off">
+                    <h3 class="title">Silahkan Masukan Data Yang Diminta</h3>
+                    <div class="input-box-daftar">
+                        <input type="text" name="name" class="input">
+                        <label for="">Username</label>
+                        <span>Username</span>
+                        <p class="clue-daftar">Maxsimum : 30 Huruf</p>
+                    </div> 
+                    <div class="input-box-daftar">
+                        <input type="text" name="name" class="input">
+                        <label for="">Nama Lengkap</label>
+                        <span>Nama Lengkap</span>
+                        <p class="clue-daftar">Maxsimum : 100 Huruf</p>
+                    </div>
+                    <div class="input-box-daftar">
+                        <input type="text" name="name" class="input">
+                        <label for="">Kode PJ</label>
+                        <span>Kode PJ</span>
+                        <p class="clue-daftar">Maxsimum : 10 kombinasi Huruf dan Angka</p>
+                    </div>
+                    <div class="input-box-daftar">
+                        <input type="text" name="name" class="input">
+                        <label for="">Kode Matkul</label>
+                        <span>Kode Matkul</span>
+                        <p class="clue-daftar">Maxsimum : 10 kombinasi Huruf dan Angka</p>
+                    </div>
+                    <div class="input-box-daftar">
+                        <input type="text" name="password" class="input">
+                        <label for="">Password</label>
+                        <span>Password</span>
+                        <p class="clue-daftar"> harus terdiri minimal 10 kombinasi Huruf, Angka dan Simbol</p>
+                    </div>
+                    <div class="input-box">
+                        <input type="text" name="password" class="input">
+                        <label for="">Verifikasi Password</label>
+                        <span>Verifikasi Password</span>
+                    </div>
+                    <input type="submit" value="Buat Akun" class="btn">
+                </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="index.js"></script>  
+
+    <footer>
+        <div class="wadah">
+            <div class="footer-atas">
+                <div class="footer-brand">
+                    <div class="brand-footer">
+                        <img class="logo-footer" src="assets/matra-logo.svg" alt="Logo Matra">
+                        <span class="NamaFooter">MATRA</span>
+                    </div>
+
+                    <p class="footer-deskripsi">
+                        Informasi ruang, lebih pasti. Jelajahi ruang kuliah, laboratorium, dan jadwal Rumpun Matematika FMIPA UNJ dalam satu layanan.
+                    </p>
+
+                    <p class="footer-label">
+                        <span class="titik"></span>
+                        MATRA · Semester 125
+                    </p>
+                </div>
+
+                <div class="footer-kolom">
+                    <h3>JELAJAHI</h3>
+                    <a href="cariRuang&Lab.html">Cari Ruang & Lab</a>
+                    <a href="layananKampus.html">Layanan Kampus</a>
+                    <a href="FAQ.html">FAQ</a>
+                </div>
+
+                <div class="footer-kolom">
+                    <h3>BANTUAN & AKSES</h3>
+                    <a href="FAQ.html">Petunjuk peminjaman</a>
+                    <a href="loginPJ.html">Masuk sebagai PJ</a>
+                    <a href="loginAdmin.html">Login Admin</a>
+                </div>
+            </div>
+
+            <div class="footer-bawah">
+                <p>© 2026 MATRA · Rumpun Matematika, FMIPA UNJ</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

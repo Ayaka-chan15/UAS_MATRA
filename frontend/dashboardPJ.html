@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="in">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matra - Dashboard PJ</title>
+    <script src="index.js" defer></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dash" id="dashboardPJ">
+        <aside class="dash-sidebar">
+            <div class="dash-sidebar-atas">
+                <a href="index.html" class="dash-merek">
+                    <img class="dash-logo" src="assets/matra-logo.svg" alt="Logo Matra">
+                    <span>MATRA</span>
+                </a>
+                <button class="dash-tombol-ikon" id="tombolSidebar" type="button" aria-label="Ciutkan atau lebarkan menu">
+                    <i class="fas fa-table-columns"></i>
+                </button>
+            </div>
+
+            <div class="dash-sidebar-tengah">
+                <div class="dash-portal">
+                    <p class="dash-portal-label">PORTAL PJ</p>
+                    <p class="dash-portal-nama">PJ Demo MATRA</p>
+                    <p class="dash-portal-ket">Akses sesuai kewenangan</p>
+                </div>
+
+                <div class="dash-menu">
+                    <button class="dash-menu-induk aktif" type="button" aria-expanded="true" aria-controls="submenuDashboard">
+                        <i class="fas fa-table-cells-large dash-menu-ikon"></i>
+                        <span class="dash-menu-teks">Dashboard PJ</span>
+                        <i class="fas fa-chevron-down dash-chevron"></i>
+                    </button>
+                    <div class="dash-submenu" id="submenuDashboard">
+                        <a href="">Beranda PJ</a>
+                    </div>
+
+                    <a class="dash-menu-item" href="">
+                        <i class="far fa-calendar-days dash-menu-ikon"></i>
+                        <span class="dash-menu-teks">Konfirmasi</span>
+                        <i class="fas fa-chevron-down dash-chevron"></i>
+                    </a>
+                    <a class="dash-menu-item" href="">
+                        <i class="fas fa-magnifying-glass dash-menu-ikon"></i>
+                        <span class="dash-menu-teks">Cari &amp; Pinjam</span>
+                        <i class="fas fa-chevron-down dash-chevron"></i>
+                    </a>
+                    <a class="dash-menu-item" href="">
+                        <i class="far fa-clipboard dash-menu-ikon"></i>
+                        <span class="dash-menu-teks">Pengajuan Saya</span>
+                        <i class="fas fa-chevron-down dash-chevron"></i>
+                    </a>
+                    <a class="dash-menu-item" href="">
+                        <i class="fas fa-shield-halved dash-menu-ikon"></i>
+                        <span class="dash-menu-teks">Laporan &amp; Akun</span>
+                        <i class="fas fa-chevron-down dash-chevron"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="dash-sidebar-bawah">
+                <a class="dash-menu-item" href="">
+                    <i class="fas fa-arrow-right-from-bracket dash-menu-ikon"></i>
+                    <span class="dash-menu-teks">Keluar / Login ulang</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="dash-tirai" id="tirai"></div>
+
+        <div class="dash-isi">
+            <div class="dash-atas">
+                <button class="dash-tombol-ikon dash-tombol-mobile" id="tombolSidebarMobile" type="button" aria-label="Buka menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="dash-judul-atas">
+                    <p class="dash-jejak">MATRA / Penanggung Jawab</p>
+                    <h2 class="dash-judul-halaman">Dashboard PJ</h2>
+                </div>
+                <div class="dash-aksi-atas">
+                    <a class="dash-tombol-cari" href="cariRuang&Lab.html" aria-label="Cari ruang">
+                        <i class="fas fa-magnifying-glass"></i>
+                    </a>
+                    <span class="dash-avatar">PJ</span>
+                </div>
+            </div>
+
+            <main class="dash-konten">
+                <section class="dash-sambutan">
+                    <div>
+                        <p class="dash-label">BERANDA PJ</p>
+                        <h1 class="dash-judul-besar">Selamat datang, PJ Demo</h1>
+                        <p class="dash-sub-judul">Pantau konfirmasi kelas dan pengajuan tanpa menu yang berulang.</p>
+                    </div>
+                    <a class="dash-tombol-utama" href="cariRuang&Lab.html">Cari ruang <i class="fas fa-arrow-right"></i></a>
+                </section>
+
+                <section class="dash-statistik" id="statistikPJ"></section>
+
+                <section class="dash-panel-grid">
+                    <div class="dash-panel">
+                        <div class="dash-panel-kepala">
+                            <h2 class="dash-panel-judul">Pertemuan yang perlu diperhatikan</h2>
+                            <a class="dash-lihat-semua" href="">Lihat semua <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                        <div id="daftarPertemuan"></div>
+                        <div class="dash-pengingat">
+                            <i class="fas fa-circle-info dash-pengingat-ikon"></i>
+                            <div>
+                                <p class="dash-pengingat-judul">Pengingat H-1</p>
+                                <p class="dash-pengingat-teks">Tanpa konfirmasi, alokasi resmi tetap terlindungi.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dash-panel">
+                        <div class="dash-panel-kepala">
+                            <h2 class="dash-panel-judul">Pengajuan terbaru</h2>
+                            <a class="dash-lihat-semua" href="">Lihat semua <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                        <div id="daftarPengajuan"></div>
+                        <div class="dash-aksi-cepat">
+                            <a href="cariRuang&Lab.html"><i class="far fa-calendar-days"></i> Cari ruangan</a>
+                            <a href=""><i class="far fa-clipboard"></i> Ajukan peminjaman</a>
+                            <a href=""><i class="fas fa-circle-exclamation"></i> Lapor ketidaksesuaian</a>
+                            <a href=""><i class="far fa-circle-check"></i> Konfirmasi pelaksanaan</a>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

@@ -5,9 +5,11 @@ function moveToLoginPage(){
 const menuBtn = document.getElementById("menuBtn");
 const menu = document.querySelector("nav");
 
-menuBtn.addEventListener("click", function () {
-    menu.classList.toggle("open");
-});
+if(menuBtn){
+    menuBtn.addEventListener("click", function () {
+        menu.classList.toggle("open");
+    });
+}
 
 const inputs = document.querySelectorAll(".input");
 
@@ -329,5 +331,124 @@ if(formLogin){
         }else{
             loginPJ();
         }
+    });
+}
+
+const daftarPertemuan = [
+    {mataKuliah: "Komputer dan Masyarakat · Kelas A", ruang: "GDS 607", tanggal: "2026-11-11", mulai: "13:30", selesai: "15:10", terkonfirmasi: false}
+];
+
+const daftarPengajuan = [
+    {kode: "REQ-004", ruang: "GDS 508", tanggal: "2026-11-11", status: "disetujui"},
+    {kode: "REQ-003", ruang: "GDS 507", tanggal: "2026-11-10", status: "ditolak"},
+    {kode: "REQ-002", ruang: "GDS 507", tanggal: "2026-11-02", status: "menunggu"},
+    {kode: "REQ-001", ruang: "GHA 201", tanggal: "2026-10-28", status: "menunggu"}
+];
+
+const dashboardPJ = document.getElementById("dashboardPJ");
+
+function formatTanggal(tanggal, bulan){
+    const date = new Date(tanggal + "T00:00");
+    return date.toLocaleDateString("id-ID", {day: "numeric", month: bulan, year: "numeric"});
+}
+
+function buatStatistik(judul, angka, keterangan, ikon, warna){
+    return `
+        <div class="dash-statistik-kartu">
+            <div>
+                <p class="dash-statistik-judul">${judul}</p>
+                <h3 class="dash-statistik-angka">${angka}</h3>
+                <p class="dash-statistik-ket">${keterangan}</p>
+            </div>
+            <span class="dash-statistik-ikon ${warna}"><i class="${ikon}"></i></span>
+        </div>`;
+}
+
+function buatPertemuan(pertemuan){
+    const konfirmasi = pertemuan.terkonfirmasi
+        ? `<span class="dash-lencana sudah">Sudah Dikonfirmasi</span>`
+        : `<span class="dash-lencana belum">Belum Dikonfirmasi</span>`;
+    const tombol = pertemuan.terkonfirmasi
+        ? ""
+        : `<button class="dash-tombol-garis" type="button">Konfirmasi kelas</button>`;
+
+    return `
+        <div class="dash-pertemuan">
+            <div class="dash-pertemuan-atas">
+                <div>
+                    <h3 class="dash-pertemuan-judul">${pertemuan.mataKuliah}</h3>
+                    <p class="dash-pertemuan-ket">${pertemuan.ruang} · ${formatTanggal(pertemuan.tanggal, "long")} · ${pertemuan.mulai}–${pertemuan.selesai} WIB</p>
+                </div>
+                ${tombol}
+            </div>
+            <div class="dash-pertemuan-badge">
+                <span class="dash-lencana dialokasikan">Dialokasikan</span>
+                ${konfirmasi}
+            </div>
+        </div>`;
+}
+
+function buatPengajuan(pengajuan){
+    const label = {disetujui: "Disetujui", ditolak: "Ditolak", menunggu: "Menunggu Keputusan"}[pengajuan.status];
+
+    return `
+        <a href="" class="dash-pengajuan">
+            <div>
+                <p class="dash-pengajuan-kode">${pengajuan.kode}</p>
+                <p class="dash-pengajuan-ket">${pengajuan.ruang} · ${formatTanggal(pengajuan.tanggal, "short")}</p>
+            </div>
+            <div class="dash-pengajuan-kanan">
+                <span class="dash-lencana ${pengajuan.status}">${label}</span>
+                <i class="fas fa-arrow-right"></i>
+            </div>
+        </a>`;
+}
+
+function tampilkanDashboardPJ(){
+    const perluKonfirmasi = daftarPertemuan.filter((p) => !p.terkonfirmasi);
+    const menunggu = daftarPengajuan.filter((p) => p.status === "menunggu");
+
+    const ketKonfirmasi = perluKonfirmasi.length
+        ? "Pertemuan " + formatTanggal(perluKonfirmasi[0].tanggal, "short")
+        : "Tidak ada pertemuan";
+
+    document.getElementById("statistikPJ").innerHTML =
+        buatStatistik("Konfirmasi diperlukan", perluKonfirmasi.length, ketKonfirmasi, "far fa-calendar-days", "kuning") +
+        buatStatistik("Pengajuan menunggu", menunggu.length, "Menunggu keputusan Admin", "far fa-clipboard", "hijau") +
+        buatStatistik("Total pengajuan", daftarPengajuan.length, "Buka detail pengajuan terbaru", "far fa-circle-check", "hijau");
+
+    document.getElementById("daftarPertemuan").innerHTML = perluKonfirmasi.length
+        ? perluKonfirmasi.map(buatPertemuan).join("")
+        : `<p class="dash-kosong">Semua pertemuan sudah dikonfirmasi.</p>`;
+
+    document.getElementById("daftarPengajuan").innerHTML = daftarPengajuan.length
+        ? daftarPengajuan.slice(0, 3).map(buatPengajuan).join("")
+        : `<p class="dash-kosong">Belum ada pengajuan.</p>`;
+}
+
+function ubahSidebar(){
+    if(window.innerWidth <= 850){
+        dashboardPJ.classList.toggle("buka");
+    }else{
+        dashboardPJ.classList.toggle("ciut");
+    }
+}
+
+if(dashboardPJ){
+    tampilkanDashboardPJ();
+
+    document.getElementById("tombolSidebar").addEventListener("click", ubahSidebar);
+    document.getElementById("tombolSidebarMobile").addEventListener("click", ubahSidebar);
+    document.getElementById("tirai").addEventListener("click", function () {
+        dashboardPJ.classList.remove("buka");
+    });
+
+    document.querySelectorAll(".dash-menu-induk").forEach((tombol) => {
+        tombol.addEventListener("click", function () {
+            const submenu = document.getElementById(this.getAttribute("aria-controls"));
+            const terbuka = this.getAttribute("aria-expanded") === "true";
+            this.setAttribute("aria-expanded", String(!terbuka));
+            submenu.hidden = terbuka;
+        });
     });
 }

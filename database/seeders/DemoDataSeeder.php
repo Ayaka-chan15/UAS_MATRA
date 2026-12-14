@@ -48,33 +48,29 @@ class DemoDataSeeder extends Seeder
             ]);
         }
 
-        // --- Mata kuliah S1 Ilmu Komputer (Semester 125) ---
+        // --- Mata kuliah dummy (non-sensitif, ilustrasi Prodi Ilmu Komputer) ---
         $subjects = [
-            '31453073' => 'Interaksi Manusia dan Komputer',
-            '31453012' => 'Komputer dan Masyarakat',
-            '31452113' => 'Desain dan Pemrograman Berorientasi Objek',
-            '31452103' => 'Perancangan dan Pemrograman Web',
-            '31451093' => 'Metode Numerik',
-            '31452043' => 'Basis Data',
-            '31452023' => 'Pengantar Kecerdasan Buatan',
-            '31452072' => 'Etika Profesi',
+            'CS-101' => 'Interaksi Manusia dan Komputer',
+            'CS-102' => 'Teknologi dan Masyarakat',
+            'CS-103' => 'Pemrograman Berorientasi Objek',
+            'CS-104' => 'Perancangan dan Pemrograman Web',
+            'CS-105' => 'Metode Numerik',
+            'CS-106' => 'Basis Data',
+            'CS-107' => 'Pengantar Kecerdasan Buatan',
+            'CS-108' => 'Etika Profesi TI',
         ];
         foreach ($subjects as $code => $name) {
             Subject::updateOrCreate(['subject_code' => $code], ['name' => $name]);
         }
 
-        // --- Kode dosen pengampu utama (sesuai inisial di jadwal Semester 125) ---
+        // --- Dosen dummy (nama fiktif untuk keperluan demo/QA) ---
         $lecturers = [
-            'AR' => 'Ari Hendarno',
-            'CA' => 'Carli Apriansyah Hutagalung',
-            'DM' => 'Dinar Munggaran Akhmad',
-            'MI' => 'Med Irzal',
-            'MR' => 'Maimun Rizal',
-            'MY' => 'Mulyono',
-            'RA' => 'Ria Arafiyah',
-            'RE' => 'Ersa Resita',
-            'RW' => 'Ratna Widyati',
-            'SA' => 'Samudra Adi Guna',
+            'DSN-01' => 'Dr. Adi Nugroho',
+            'DSN-02' => 'Rina Kusuma, M.Kom.',
+            'DSN-03' => 'Budi Santoso, M.T.',
+            'DSN-04' => 'Siti Rahmawati, M.Kom.',
+            'DSN-05' => 'Hendra Wijaya, Ph.D.',
+            'DSN-06' => 'Dewi Lestari, M.Cs.',
         ];
         foreach ($lecturers as $code => $name) {
             Lecturer::updateOrCreate(['lecturer_code' => $code], ['name' => $name]);
@@ -84,9 +80,9 @@ class DemoDataSeeder extends Seeder
         $pj1 = $this->pjUser('pj1@matra.test', 'PJ Demo Satu');
         $pj2 = $this->pjUser('pj2@matra.test', 'PJ Demo Dua');
         $assign = [
-            ['PJ-001', $pj1, '31452103'], // Perancangan dan Pemrograman Web
-            ['PJ-002', $pj1, '31453012'], // Komputer dan Masyarakat
-            ['PJ-003', $pj2, '31452043'], // Basis Data
+            ['PJ-001', $pj1, 'CS-104'], // Perancangan dan Pemrograman Web
+            ['PJ-002', $pj1, 'CS-102'], // Teknologi dan Masyarakat
+            ['PJ-003', $pj2, 'CS-106'], // Basis Data
         ];
         foreach ($assign as [$code, $user, $subject]) {
             Pj::updateOrCreate(['pj_code' => $code], [
@@ -97,7 +93,7 @@ class DemoDataSeeder extends Seeder
             ]);
         }
 
-        // --- Jadwal mingguan IK 25 B + Pengantar Kecerdasan Buatan (8 pekan ke depan) ---
+        // --- Jadwal mingguan demo (8 pekan ke depan) ---
         if (AcademicSchedule::query()->exists()) {
             return; // jadwal sudah pernah dibuat; hindari duplikasi pada seed ulang
         }
@@ -106,19 +102,19 @@ class DemoDataSeeder extends Seeder
             // subject_code, lecturer_code, room_code, hari (1=Senin..5=Jumat), mulai, selesai
 
             // === Senin (1) ===
-            ['31452113', 'SA', 'GDS-512', 1, '10:15', '12:45'], // Desain dan Pemrograman Berorientasi Objek - IK 25 B (4-6)
-            ['31452043', 'RW', 'GDS-508', 1, '13:15', '15:45'], // Basis Data - IK 25 B (7-9)
+            ['CS-103', 'DSN-01', 'GDS-512', 1, '10:15', '12:45'], // Pemrograman Berorientasi Objek
+            ['CS-106', 'DSN-02', 'GDS-508', 1, '13:15', '15:45'], // Basis Data
 
             // === Selasa (2) ===
-            ['31452023', 'RA', 'GDS-508', 2, '07:45', '10:15'], // Pengantar Kecerdasan Buatan (1-3)
-            ['31451093', 'RW', 'GDS-512', 2, '10:15', '12:45'], // Metode Numerik - IK 25 B (4-6)
+            ['CS-107', 'DSN-04', 'GDS-508', 2, '07:45', '10:15'], // Pengantar Kecerdasan Buatan
+            ['CS-105', 'DSN-02', 'GDS-512', 2, '10:15', '12:45'], // Metode Numerik
 
             // === Rabu (3) ===
-            ['31452103', 'AR', 'GDS-514', 3, '07:45', '10:15'], // Perancangan dan Pemrograman Web - IK 25 B (1-3)
-            ['31453012', 'RA', 'GDS-607', 3, '13:30', '15:10'], // Komputer dan Masyarakat - IK 25 B (7-8)
+            ['CS-104', 'DSN-03', 'GDS-514', 3, '07:45', '10:15'], // Perancangan dan Pemrograman Web
+            ['CS-102', 'DSN-04', 'GDS-607', 3, '13:30', '15:10'], // Teknologi dan Masyarakat
 
             // === Kamis (4) ===
-            ['31453073', 'MI', 'GDS-514', 4, '07:45', '10:15'], // Interaksi Manusia dan Komputer - IK 25 B (1-3)
+            ['CS-101', 'DSN-05', 'GDS-514', 4, '07:45', '10:15'], // Interaksi Manusia dan Komputer
         ];
 
         $created = [];
@@ -126,16 +122,16 @@ class DemoDataSeeder extends Seeder
             $created[] = $this->schedule($subject, $lecturer, $room, $dow, $start.':00', $end.':00', $today);
         }
 
-        // Contoh alur peminjaman: satu pertemuan 31453012 dilepas PJ 1 -> tersedia untuk diajukan,
-        // lalu PJ 2 mengajukan peminjaman 31452043 (status PENDING untuk Admin).
-        $kommas = collect($created)->firstWhere('subject_code', '31453012') ?? $created[0];
-        $released = $kommas->occurrences()->orderBy('occurrence_date')
+        // Contoh alur peminjaman: satu pertemuan CS-102 dilepas PJ 1 -> tersedia untuk diajukan,
+        // lalu PJ 2 mengajukan peminjaman CS-106 (status PENDING untuk Admin).
+        $sampleSchedule = collect($created)->firstWhere('subject_code', 'CS-102') ?? $created[0];
+        $released = $sampleSchedule->occurrences()->orderBy('occurrence_date')
             ->where('occurrence_date', '>', $today->toDateString())->skip(1)->first();
         if ($released) {
             $released->update(['status' => ScheduleOccurrence::STATUS_AVAILABLE]);
             BookingRequest::create([
                 'occurrence_id' => $released->id,
-                'subject_code' => '31452043',
+                'subject_code' => 'CS-106',
                 'requested_by' => $pj2->id,
                 'purpose' => 'Kelas pengganti Basis Data (data contoh).',
                 'status' => BookingRequest::STATUS_PENDING,

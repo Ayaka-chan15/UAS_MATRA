@@ -17,25 +17,24 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
-        if (! app()->environment('local', 'testing')) throw new \RuntimeException('Seeder demo hanya untuk lokal/pengujian.');
+        if (! app()->environment('local', 'testing')) {
+            throw new \RuntimeException('Seeder demo hanya untuk lokal/pengujian.');
+        }
+
         $today = CarbonImmutable::now(config('app.timezone'))->startOfDay();
 
         // --- Ruang & lab (kode memakai tanda hubung karena validasi alpha_dash) ---
         $rooms = [
-            ['GDS-601', 'Ruang Kelas', 'Gedung Dewi Sartika', 6, 40],
-            ['GDS-602', 'Ruang Kelas', 'Gedung Dewi Sartika', 6, 36],
-            ['GDS-612', 'Ruang Kelas', 'Gedung Dewi Sartika', 6, 48],
-            ['GDS-613', 'Ruang Kelas', 'Gedung Dewi Sartika', 6, 40],
-            ['GHA-101', 'Ruang Kelas', 'Gedung Hasan Alwi', 1, 80],
-            ['GHA-105', 'Ruang Kelas', 'Gedung Hasan Alwi', 1, 50],
-            ['GHA-109', 'Ruang Kelas', 'Gedung Hasan Alwi', 1, 60],
-            ['GHA-110', 'Ruang Kelas', 'Gedung Hasan Alwi', 1, 45],
             ['GDS-507', 'Lab Komputer', 'Gedung Dewi Sartika', 5, 32],
             ['GDS-508', 'Lab Komputer', 'Gedung Dewi Sartika', 5, 28],
-            ['GDS-510', 'Lab Komputer', 'Gedung Dewi Sartika', 5, 30],
-            ['GDS-511', 'Lab Komputer', 'Gedung Dewi Sartika', 5, 24],
-            ['GHA-201', 'Lab Komputer', 'Gedung Hasan Alwi', 2, 36],
-            ['GHA-202', 'Lab Komputer', 'Gedung Hasan Alwi', 2, 20],
+            ['GDS-512', 'Lab Komputer', 'Gedung Dewi Sartika', 5, 36],
+            ['GDS-514', 'Lab Komputer', 'Gedung Dewi Sartika', 5, 30],
+            ['GDS-515', 'Lab Komputer', 'Gedung Dewi Sartika', 5, 30],
+            ['GDS-517', 'Ruang Kelas', 'Gedung Dewi Sartika', 5, 45],
+            ['GDS-607', 'Ruang Kelas', 'Gedung Dewi Sartika', 6, 45],
+            ['GDS-608', 'Ruang Kelas', 'Gedung Dewi Sartika', 6, 45],
+            ['GDS-613', 'Ruang Kelas', 'Gedung Dewi Sartika', 6, 40],
+            ['GDM-215', 'Ruang Kelas', 'Gedung M', 2, 40],
         ];
         foreach ($rooms as [$code, $type, $building, $floor, $capacity]) {
             Room::updateOrCreate(['room_code' => $code], [
@@ -49,19 +48,34 @@ class DemoDataSeeder extends Seeder
             ]);
         }
 
-        // --- Mata kuliah & dosen ---
+        // --- Mata kuliah S1 Ilmu Komputer (Semester 125) ---
         $subjects = [
-            'MK-KOMASY' => 'Komputer dan Masyarakat',
-            'MK-BASDAT' => 'Basis Data',
-            'MK-PWEB' => 'Perancangan dan Pemrograman Web',
-            'MK-DDP' => 'Dasar-Dasar Pemrograman',
-            'MK-ALIN' => 'Aljabar Linier',
+            '31453073' => 'Interaksi Manusia dan Komputer',
+            '31453012' => 'Komputer dan Masyarakat',
+            '31452113' => 'Desain dan Pemrograman Berorientasi Objek',
+            '31452103' => 'Perancangan dan Pemrograman Web',
+            '31451093' => 'Metode Numerik',
+            '31452043' => 'Basis Data',
+            '31452023' => 'Pengantar Kecerdasan Buatan',
+            '31452072' => 'Etika Profesi',
         ];
         foreach ($subjects as $code => $name) {
             Subject::updateOrCreate(['subject_code' => $code], ['name' => $name]);
         }
 
-        $lecturers = ['DSN-01' => 'Dosen Contoh 1', 'DSN-02' => 'Dosen Contoh 2', 'DSN-03' => 'Dosen Contoh 3'];
+        // --- Kode dosen pengampu utama (sesuai inisial di jadwal Semester 125) ---
+        $lecturers = [
+            'AR' => 'Ari Hendarno',
+            'CA' => 'Carli Apriansyah Hutagalung',
+            'DM' => 'Dinar Munggaran Akhmad',
+            'MI' => 'Med Irzal',
+            'MR' => 'Maimun Rizal',
+            'MY' => 'Mulyono',
+            'RA' => 'Ria Arafiyah',
+            'RE' => 'Ersa Resita',
+            'RW' => 'Ratna Widyati',
+            'SA' => 'Samudra Adi Guna',
+        ];
         foreach ($lecturers as $code => $name) {
             Lecturer::updateOrCreate(['lecturer_code' => $code], ['name' => $name]);
         }
@@ -70,9 +84,9 @@ class DemoDataSeeder extends Seeder
         $pj1 = $this->pjUser('pj1@matra.test', 'PJ Demo Satu');
         $pj2 = $this->pjUser('pj2@matra.test', 'PJ Demo Dua');
         $assign = [
-            ['PJ-001', $pj1, 'MK-KOMASY'],
-            ['PJ-002', $pj1, 'MK-BASDAT'],
-            ['PJ-003', $pj2, 'MK-PWEB'],
+            ['PJ-001', $pj1, '31452103'], // Perancangan dan Pemrograman Web
+            ['PJ-002', $pj1, '31453012'], // Komputer dan Masyarakat
+            ['PJ-003', $pj2, '31452043'], // Basis Data
         ];
         foreach ($assign as [$code, $user, $subject]) {
             Pj::updateOrCreate(['pj_code' => $code], [
@@ -83,19 +97,28 @@ class DemoDataSeeder extends Seeder
             ]);
         }
 
-        // --- Jadwal mingguan (8 pekan ke depan) + pertemuan ---
+        // --- Jadwal mingguan IK 25 B + Pengantar Kecerdasan Buatan (8 pekan ke depan) ---
         if (AcademicSchedule::query()->exists()) {
             return; // jadwal sudah pernah dibuat; hindari duplikasi pada seed ulang
         }
 
         $weekly = [
-            // subject, lecturer, room, hari (1=Senin..7=Minggu), mulai, selesai
-            ['MK-KOMASY', 'DSN-01', 'GDS-613', 1, '13:00', '15:00'],
-            ['MK-BASDAT', 'DSN-02', 'GDS-507', 2, '08:00', '10:30'],
-            ['MK-PWEB', 'DSN-03', 'GDS-508', 3, '10:00', '12:30'],
-            ['MK-DDP', 'DSN-01', 'GHA-201', 4, '07:30', '10:00'],
-            ['MK-ALIN', 'DSN-02', 'GHA-101', 5, '09:00', '11:00'],
-            ['MK-KOMASY', 'DSN-01', 'GHA-109', 3, '13:00', '15:00'],
+            // subject_code, lecturer_code, room_code, hari (1=Senin..5=Jumat), mulai, selesai
+
+            // === Senin (1) ===
+            ['31452113', 'SA', 'GDS-512', 1, '10:15', '12:45'], // Desain dan Pemrograman Berorientasi Objek - IK 25 B (4-6)
+            ['31452043', 'RW', 'GDS-508', 1, '13:15', '15:45'], // Basis Data - IK 25 B (7-9)
+
+            // === Selasa (2) ===
+            ['31452023', 'RA', 'GDS-508', 2, '07:45', '10:15'], // Pengantar Kecerdasan Buatan (1-3)
+            ['31451093', 'RW', 'GDS-512', 2, '10:15', '12:45'], // Metode Numerik - IK 25 B (4-6)
+
+            // === Rabu (3) ===
+            ['31452103', 'AR', 'GDS-514', 3, '07:45', '10:15'], // Perancangan dan Pemrograman Web - IK 25 B (1-3)
+            ['31453012', 'RA', 'GDS-607', 3, '13:30', '15:10'], // Komputer dan Masyarakat - IK 25 B (7-8)
+
+            // === Kamis (4) ===
+            ['31453073', 'MI', 'GDS-514', 4, '07:45', '10:15'], // Interaksi Manusia dan Komputer - IK 25 B (1-3)
         ];
 
         $created = [];
@@ -103,17 +126,18 @@ class DemoDataSeeder extends Seeder
             $created[] = $this->schedule($subject, $lecturer, $room, $dow, $start.':00', $end.':00', $today);
         }
 
-        // Contoh alur peminjaman: satu pertemuan dilepas PJ -> tersedia untuk diajukan,
-        // lalu PJ lain mengajukan peminjaman (status PENDING untuk Admin).
-        $released = $created[0]->occurrences()->orderBy('occurrence_date')
+        // Contoh alur peminjaman: satu pertemuan 31453012 dilepas PJ 1 -> tersedia untuk diajukan,
+        // lalu PJ 2 mengajukan peminjaman 31452043 (status PENDING untuk Admin).
+        $kommas = collect($created)->firstWhere('subject_code', '31453012') ?? $created[0];
+        $released = $kommas->occurrences()->orderBy('occurrence_date')
             ->where('occurrence_date', '>', $today->toDateString())->skip(1)->first();
         if ($released) {
             $released->update(['status' => ScheduleOccurrence::STATUS_AVAILABLE]);
             BookingRequest::create([
                 'occurrence_id' => $released->id,
-                'subject_code' => 'MK-PWEB',
+                'subject_code' => '31452043',
                 'requested_by' => $pj2->id,
-                'purpose' => 'Kelas pengganti Perancangan dan Pemrograman Web (data contoh).',
+                'purpose' => 'Kelas pengganti Basis Data (data contoh).',
                 'status' => BookingRequest::STATUS_PENDING,
             ]);
         }
@@ -123,7 +147,9 @@ class DemoDataSeeder extends Seeder
     {
         $user = User::firstOrNew(['email' => $email]);
         if ($user->exists) {
-            if (! $user->isPj()) throw new \RuntimeException('Email demo sudah digunakan oleh role lain.');
+            if (! $user->isPj()) {
+                throw new \RuntimeException('Email demo sudah digunakan oleh role lain.');
+            }
             return $user;
         }
         $user->forceFill([

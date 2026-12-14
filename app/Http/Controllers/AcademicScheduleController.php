@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\AcademicSchedule;
+use App\Models\BookingRequest;
+use App\Support\OccurrenceWindow;
+use App\Support\RoomAllocation;
 use App\Models\Lecturer;
 use App\Models\Room;
 use App\Models\ScheduleOccurrence;
 use App\Models\Subject;
+use App\Support\FrontendData;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -18,7 +22,8 @@ class AcademicScheduleController extends Controller
 {
     public function index(): JsonResponse
     {
-        return response()->json(AcademicSchedule::query()->latest('id')->paginate(25));
+        return response()->json(AcademicSchedule::query()->with(['subject', 'lecturer'])->withCount('occurrences')
+            ->latest('id')->paginate(25)->through(fn (AcademicSchedule $schedule) => FrontendData::schedule($schedule)));
     }
 
     public function store(Request $request): JsonResponse
@@ -62,6 +67,9 @@ class AcademicScheduleController extends Controller
 
             $overlap = ScheduleOccurrence::query()
                 ->whereIn('occurrence_date', $dates)
+                ->where('status', '<>', ScheduleOccurrence::STATUS_CANCELLED)
+                ->where(fn ($q) => $q->whereNotNull('academic_schedule_id')->orWhereIn('status', [ScheduleOccurrence::STATUS_RESERVED, ScheduleOccurrence::STATUS_IN_PROGRESS])
+                    ->orWhereHas('bookingRequests', fn ($b) => $b->where('status', BookingRequest::STATUS_PENDING)))
                 ->where('start_time', '<', $end)
                 ->where('end_time', '>', $start)
                 ->where(function (Builder $query) use ($data) {
@@ -69,8 +77,8 @@ class AcademicScheduleController extends Controller
                         ->orWhereHas('academicSchedule', function (Builder $schedule) use ($data) {
                             $schedule->where('lecturer_code', $data['lecturer_code']);
                         });
-                })->exists();
-            abort_if($overlap, 409, 'Ruangan atau dosen memiliki jadwal yang bertabrakan.');
+                })->lockForUpdate()->first();
+            abort_if($overlap, 409, 'Ruangan atau dosen memiliki jadwal atau pengajuan peminjaman yang bertabrakan.');
 
             $schedule = AcademicSchedule::create(array_replace($data, [
                 'start_time' => $start,
@@ -95,6 +103,41 @@ class AcademicScheduleController extends Controller
             return $schedule->loadCount('occurrences');
         }, 3);
 
-        return response()->json(['data' => $schedule], 201);
+        return response()->json(['data' => FrontendData::schedule($schedule->load(['subject', 'lecturer']))], 201);
+    }
+    public function cancellationPreview(string $schedule): JsonResponse
+    {
+        $item = AcademicSchedule::findOrFail($schedule);
+        $future = OccurrenceWindow::future($item->occurrences()->getQuery(), now())->where('status', '<>', ScheduleOccurrence::STATUS_CANCELLED);
+        return response()->json(['data' => [
+            'future' => (clone $future)->count(),
+            'blocked' => (clone $future)->where(fn ($q) => $q->whereIn('status', [ScheduleOccurrence::STATUS_CONFIRMED, ScheduleOccurrence::STATUS_RESERVED])
+                ->orWhereHas('bookingRequests', fn ($b) => $b->whereIn('status', [BookingRequest::STATUS_PENDING, BookingRequest::STATUS_APPROVED])))->count(),
+            'past' => $item->occurrences()->count() - (clone $future)->count(),
+        ]]);
+    }
+
+    public function cancel(Request $request, string $schedule): JsonResponse
+    {
+        $data = $request->validate(['reason' => ['required', 'string', 'max:1000']]);
+        $found = AcademicSchedule::findOrFail($schedule);
+        $item = DB::transaction(function () use ($request, $data, $found) {
+            RoomAllocation::lock($found->room_code);
+            Lecturer::query()->lockForUpdate()->findOrFail($found->lecturer_code);
+            $item = AcademicSchedule::query()->lockForUpdate()->findOrFail($found->id);
+            abort_if($item->cancelled_at, 409, 'Jadwal sudah dibatalkan.');
+            $future = OccurrenceWindow::future($item->occurrences()->getQuery(), now()->startOfSecond())
+                ->where('status', '<>', ScheduleOccurrence::STATUS_CANCELLED)->lockForUpdate()->get();
+            abort_if($future->isEmpty(), 409, 'Tidak ada pertemuan mendatang yang perlu dibatalkan.');
+            foreach ($future as $slot) {
+                abort_if(in_array($slot->status, [ScheduleOccurrence::STATUS_CONFIRMED, ScheduleOccurrence::STATUS_RESERVED], true)
+                    || $slot->bookingRequests()->whereIn('status', [BookingRequest::STATUS_PENDING, BookingRequest::STATUS_APPROVED])->lockForUpdate()->first(),
+                    409, 'Ada klaim atau pengajuan/peminjaman aktif. Selesaikan terlebih dahulu.');
+            }
+            foreach ($future as $slot) $slot->update(['status' => ScheduleOccurrence::STATUS_CANCELLED]);
+            $item->update(['cancelled_at' => now(), 'cancelled_by' => $request->user()->id, 'cancellation_reason' => $data['reason']]);
+            return $item;
+        }, 3);
+        return response()->json(['data' => FrontendData::schedule($item->load(['subject', 'lecturer'])->loadCount('occurrences'))]);
     }
 }

@@ -4,43 +4,42 @@ namespace App\Http\Controllers;
 
 use App\Models\Room;
 use App\Models\ScheduleOccurrence;
-use App\Support\OccurrenceWindow;
+use App\Support\FrontendData;
+use App\Support\OccurrenceFilters;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class PublicController extends Controller
 {
-    public function rooms(): JsonResponse
+    public function rooms(Request $request): JsonResponse
     {
-        return response()->json(Room::query()
-            ->select(['room_code', 'type', 'capacity', 'facilities'])
+        $filters = $request->validate(['type' => ['sometimes', Rule::in(['Ruang Kelas', 'Lab Komputer'])]]);
+
+        return response()->json(Room::query()->when(isset($filters['type']), fn ($query) => $query->where('type', $filters['type']))
+            ->select(['room_code', 'type', 'building', 'floor', 'capacity', 'facilities'])
             ->orderBy('room_code')
-            ->paginate(50));
+            ->paginate(50)->withQueryString())->header('Cache-Control', 'no-store');
+    }
+
+    public function room(string $roomCode): JsonResponse
+    {
+        return response()->json(['data' => Room::query()->findOrFail($roomCode)->only(['room_code', 'type', 'building', 'floor', 'capacity', 'facilities'])]);
+    }
+
+    public function occurrence(string $occurrence): JsonResponse
+    {
+        $slot = ScheduleOccurrence::query()->publicVisible()->with(FrontendData::occurrenceRelations())->findOrFail($occurrence);
+
+        return response()->json(['data' => FrontendData::occurrence($slot, now()->startOfSecond())])->header('Cache-Control', 'no-store');
     }
 
     public function occurrences(Request $request): JsonResponse
     {
-        $filters = $request->validate([
-            'date' => ['sometimes', 'required', 'date_format:Y-m-d'],
-            'room_code' => ['sometimes', 'required', 'string', 'max:255'],
-        ]);
         $at = now()->startOfSecond();
-        $query = ScheduleOccurrence::query()->onDate($filters['date'] ?? $at->toDateString());
-
-        if (isset($filters['room_code'])) {
-            $query->where('room_code', $filters['room_code']);
-        }
-
-        $page = $query->orderBy('start_time')->orderBy('id')->paginate(50)->withQueryString()
-            ->through(fn (ScheduleOccurrence $occurrence) => [
-                'id' => $occurrence->id,
-                'room_code' => $occurrence->room_code,
-                'occurrence_date' => $occurrence->occurrence_date->toDateString(),
-                'start_time' => $occurrence->start_time,
-                'end_time' => $occurrence->end_time,
-                'status' => OccurrenceWindow::statusAt($occurrence, $at),
-                'bookable' => OccurrenceWindow::isBookable($occurrence, $at),
-            ]);
+        $query = OccurrenceFilters::apply($request, ScheduleOccurrence::query()->publicVisible()->with(FrontendData::occurrenceRelations()), $at);
+        $page = $query->orderBy('occurrence_date')->orderBy('start_time')->orderBy('id')->paginate(50)->withQueryString()
+            ->through(fn (ScheduleOccurrence $occurrence) => FrontendData::occurrence($occurrence, $at));
 
         return response()->json($page)->header('Cache-Control', 'no-store');
     }

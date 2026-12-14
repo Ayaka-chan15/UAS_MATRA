@@ -17,14 +17,18 @@ class AcademicSchedule extends Model
         'end_time',
         'effective_from',
         'effective_to',
+        'cancelled_at',
+        'cancelled_by',
+        'cancellation_reason',
     ];
 
     protected function casts(): array
     {
         return [
+            'cancelled_at' => 'datetime',
             'day_of_week' => 'integer',
-            'effective_from' => 'date',
-            'effective_to' => 'date',
+            'effective_from' => 'date:Y-m-d',
+            'effective_to' => 'date:Y-m-d',
         ];
     }
 

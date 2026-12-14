@@ -14,7 +14,7 @@ class RoomController extends Controller
     public function index(): JsonResponse
     {
         return response()->json(Room::query()
-            ->select(['room_code', 'type', 'capacity', 'facilities'])
+            ->select(['room_code', 'type', 'building', 'floor', 'capacity', 'facilities'])
             ->orderBy('room_code')->paginate(25));
     }
 
@@ -25,7 +25,7 @@ class RoomController extends Controller
             ...$this->roomRules(),
         ]);
 
-        return $this->roomResponse(Room::create($data), 201);
+        return $this->roomResponse(DB::transaction(fn () => Room::create($data)), 201);
     }
 
     public function show(string $roomCode): JsonResponse
@@ -40,7 +40,7 @@ class RoomController extends Controller
             'room_code' => ['missing'],
             ...$this->roomRules(partial: true),
         ]);
-        $room->update($data);
+        DB::transaction(fn () => $room->update($data));
 
         return $this->roomResponse($room);
     }
@@ -67,6 +67,8 @@ class RoomController extends Controller
 
         return [
             'type' => [...$presence, 'required', Rule::in(['Ruang Kelas', 'Lab Komputer'])],
+            'building' => ['nullable', 'string', 'max:255'],
+            'floor' => ['nullable', 'integer', 'min:0', 'max:100'],
             'capacity' => [...$presence, 'required', 'integer', 'min:1', 'max:4294967295'],
             'facilities' => ['nullable', 'array', 'list'],
             'facilities.*' => ['required', 'string', 'max:120'],
@@ -76,7 +78,7 @@ class RoomController extends Controller
     private function roomResponse(Room $room, int $status = 200): JsonResponse
     {
         return response()->json([
-            'data' => $room->only(['room_code', 'type', 'capacity', 'facilities']),
+            'data' => $room->only(['room_code', 'type', 'building', 'floor', 'capacity', 'facilities']),
         ], $status);
     }
 }

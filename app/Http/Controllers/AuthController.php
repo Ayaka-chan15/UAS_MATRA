@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\Audit;
+use App\Http\Middleware\CheckPasswordSession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -33,7 +35,17 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+        $request->session()->put('matra_password_user', $request->user()->id);
+        $request->session()->put('matra_password', CheckPasswordSession::fingerprint($request->user()));
+        Audit::record('LOGIN', 'User', $request->user()->id);
 
+        return response()->json([
+            'data' => $request->user()->only(['id', 'name', 'role']),
+        ])->header('Cache-Control', 'no-store');
+    }
+
+    public function me(Request $request): JsonResponse
+    {
         return response()->json([
             'data' => $request->user()->only(['id', 'name', 'role']),
         ])->header('Cache-Control', 'no-store');
@@ -41,6 +53,7 @@ class AuthController extends Controller
 
     public function logout(Request $request): Response
     {
+        Audit::record('LOGOUT', 'User', $request->user()->id);
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

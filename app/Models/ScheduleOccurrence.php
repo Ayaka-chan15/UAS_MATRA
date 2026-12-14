@@ -15,6 +15,7 @@ class ScheduleOccurrence extends Model
     public const STATUS_RESERVED = 'RESERVED';
     public const STATUS_IN_PROGRESS = 'IN_PROGRESS';
     public const STATUS_COMPLETED = 'COMPLETED';
+    public const STATUS_CANCELLED = 'CANCELLED';
 
     protected $fillable = [
         'academic_schedule_id',
@@ -31,7 +32,7 @@ class ScheduleOccurrence extends Model
     protected function casts(): array
     {
         return [
-            'occurrence_date' => 'date',
+            'occurrence_date' => 'date:Y-m-d',
             'confirmed_at' => 'datetime',
             'confirmation_deadline' => 'datetime',
         ];
@@ -65,5 +66,12 @@ class ScheduleOccurrence extends Model
     public function isAvailable(): bool
     {
         return $this->status === self::STATUS_AVAILABLE;
+    }
+    // Public schedule must not expose pending, rejected or cancelled independent requests.
+    public function scopePublicVisible(Builder $query): Builder
+    {
+        return $query->where('status', '<>', self::STATUS_CANCELLED)
+            ->where(fn (Builder $q) => $q->whereNotNull('academic_schedule_id')
+                ->orWhereHas('bookingRequests', fn (Builder $b) => $b->where('status', BookingRequest::STATUS_APPROVED)));
     }
 }

@@ -14,6 +14,8 @@ class Room extends Model
     protected $fillable = [
         'room_code',
         'type',
+        'building',
+        'floor',
         'capacity',
         'facilities',
     ];
@@ -22,6 +24,7 @@ class Room extends Model
     {
         return [
             'capacity' => 'integer',
+            'floor' => 'integer',
             'facilities' => 'array',
         ];
     }

@@ -15,7 +15,19 @@ class PJController extends Controller
 {
     public function index(): JsonResponse
     {
-        return response()->json(Pj::query()->orderBy('pj_code')->paginate(25));
+        return response()->json(Pj::query()
+            ->with(['user:id,name', 'subject:subject_code,name'])
+            ->orderBy('pj_code')->paginate(25)
+            ->through(fn (Pj $pj) => $this->assignmentData($pj)));
+    }
+
+    public function mine(Request $request): JsonResponse
+    {
+        return response()->json($request->user()->pjs()
+            ->with('subject:subject_code,name')
+            ->orderBy('effective_from')->orderBy('pj_code')->paginate(25)
+            ->through(fn (Pj $pj) => $this->assignmentData($pj))
+        )->header('Cache-Control', 'no-store');
     }
 
     public function store(Request $request): JsonResponse
@@ -37,12 +49,12 @@ class PJController extends Controller
             return Pj::create($data);
         }, 3);
 
-        return response()->json(['data' => $assignment], 201);
+        return response()->json(['data' => $this->assignmentData($assignment)], 201);
     }
 
     public function show(string $pjCode): JsonResponse
     {
-        return response()->json(['data' => Pj::query()->findOrFail($pjCode)]);
+        return response()->json(['data' => $this->assignmentData(Pj::query()->findOrFail($pjCode))]);
     }
 
     public function update(Request $request, string $pjCode): JsonResponse
@@ -73,13 +85,27 @@ class PJController extends Controller
             return $assignment;
         }, 3);
 
-        return response()->json(['data' => $assignment]);
+        return response()->json(['data' => $this->assignmentData($assignment)]);
     }
 
     public function destroy(string $pjCode): Response
     {
-        Pj::query()->findOrFail($pjCode)->delete();
+        DB::transaction(fn () => Pj::query()->findOrFail($pjCode)->delete());
 
         return response()->noContent();
+    }
+
+    private function assignmentData(Pj $assignment): array
+    {
+        $data = $assignment->only(['pj_code', 'user_id', 'subject_code']);
+        $data['effective_from'] = $assignment->effective_from->toDateString();
+        $data['effective_to'] = $assignment->effective_to?->toDateString();
+        foreach (['user', 'subject'] as $relation) {
+            if ($assignment->relationLoaded($relation)) {
+                $data[$relation] = $assignment->getRelation($relation);
+            }
+        }
+
+        return $data;
     }
 }

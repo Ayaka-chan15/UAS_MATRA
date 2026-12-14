@@ -15,7 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['role' => RequireRole::class]);
-        $middleware->redirectGuestsTo('/');
+        $middleware->redirectGuestsTo(
+            fn (Request $request) => $request->is('dashboardPJ.html')
+                ? '/loginPJ.html'
+                : '/loginAdmin.html'
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

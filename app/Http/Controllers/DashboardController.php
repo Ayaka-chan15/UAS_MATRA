@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AcademicSchedule;
 use App\Models\BookingRequest;
+use App\Models\Room;
 use App\Models\ScheduleOccurrence;
+use App\Support\FrontendData;
 use App\Support\OccurrenceWindow;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -18,25 +21,21 @@ class DashboardController extends Controller
         $today = $at->toDateString();
 
         if ($user->isAdmin()) {
-            $availableToday = OccurrenceWindow::future(ScheduleOccurrence::query()->onDate($today), $at)
-                ->where(function (Builder $query) use ($at) {
-                    $query->where('status', ScheduleOccurrence::STATUS_AVAILABLE)
-                        ->orWhere(function (Builder $query) use ($at) {
-                            $query->where('status', ScheduleOccurrence::STATUS_PENDING_CONFIRMATION)
-                                ->where('confirmation_deadline', '<', $at);
-                        });
-                })->count();
+            $available = OccurrenceWindow::future(ScheduleOccurrence::query()->publicVisible()->onDate($today), $at);
+            $availableToday = OccurrenceWindow::whereStatus($available, ScheduleOccurrence::STATUS_AVAILABLE, $at)->count();
 
             return response()->json(['data' => [
                 'role' => $user->role,
                 'available_today' => $availableToday,
-                'reserved_today' => ScheduleOccurrence::query()->onDate($today)
-                    ->where('status', ScheduleOccurrence::STATUS_RESERVED)->count(),
+                'reserved_today' => OccurrenceWindow::whereStatus(ScheduleOccurrence::query()->publicVisible()->onDate($today), ScheduleOccurrence::STATUS_RESERVED, $at)->count(),
+                'in_progress_today' => OccurrenceWindow::whereStatus(ScheduleOccurrence::query()->publicVisible()->onDate($today), ScheduleOccurrence::STATUS_IN_PROGRESS, $at)->count(),
+                'rooms_count' => Room::count(),
+                'schedules_count' => AcademicSchedule::query()->whereNull('cancelled_at')->whereDate('effective_to', '>=', $today)->count(),
                 'pending_bookings' => BookingRequest::query()->where('status', BookingRequest::STATUS_PENDING)->count(),
-            ]]);
+            ], 'meta' => ['server_time' => $at->toIso8601String(), 'timezone' => config('app.timezone')]])->header('Cache-Control', 'no-store');
         }
 
-        $toConfirm = ScheduleOccurrence::query()
+        $toConfirm = OccurrenceWindow::future(ScheduleOccurrence::query(), $at)
             ->where('status', ScheduleOccurrence::STATUS_PENDING_CONFIRMATION)
             ->where('confirmation_deadline', '>=', $at)
             ->whereHas('academicSchedule.subject.pjs', function (Builder $query) use ($user) {
@@ -46,14 +45,19 @@ class DashboardController extends Controller
                         $query->whereNull('effective_to')
                             ->orWhereColumn('effective_to', '>=', 'schedule_occurrences.occurrence_date');
                     });
-            })->orderBy('confirmation_deadline')->orderBy('id')->limit(10)
-            ->get(['id', 'room_code', 'occurrence_date', 'start_time', 'confirmation_deadline']);
+            });
+        $toConfirmCount = (clone $toConfirm)->count();
+        $toConfirm = $toConfirm->with(FrontendData::occurrenceRelations())->orderBy('confirmation_deadline')->orderBy('id')->limit(10)->get()
+            ->map(fn (ScheduleOccurrence $slot) => FrontendData::occurrence($slot, $at, true, true));
 
         return response()->json(['data' => [
             'role' => $user->role,
+            'to_confirm_count' => $toConfirmCount,
+            'pending_bookings' => $user->bookingRequests()->where('status', BookingRequest::STATUS_PENDING)->count(),
+            'total_bookings' => $user->bookingRequests()->count(),
             'to_confirm' => $toConfirm,
-            'recent_bookings' => $user->bookingRequests()->latest('id')->limit(10)
-                ->get(['id', 'occurrence_id', 'subject_code', 'status', 'rejection_reason']),
-        ]]);
+            'recent_bookings' => $user->bookingRequests()->with(FrontendData::bookingRelations())->latest('id')->limit(5)->get()
+                ->map(fn (BookingRequest $booking) => FrontendData::booking($booking, $at, false)),
+        ], 'meta' => ['server_time' => $at->toIso8601String(), 'timezone' => config('app.timezone')]])->header('Cache-Control', 'no-store');
     }
 }

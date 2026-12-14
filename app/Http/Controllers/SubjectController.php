@@ -33,7 +33,7 @@ class SubjectController extends Controller
             'name' => ['required', 'string', 'max:255'],
         ]);
 
-        $subject = Subject::create($data);
+        $subject = DB::transaction(fn () => Subject::create($data));
 
         return response()->json([
             'data' => $subject->only(['subject_code', 'name']),
@@ -58,7 +58,7 @@ class SubjectController extends Controller
             'subject_code' => ['missing'],
         ]);
 
-        $subject->update($data);
+        DB::transaction(fn () => $subject->update($data));
 
         return response()->json([
             'data' => $subject->only(['subject_code', 'name']),

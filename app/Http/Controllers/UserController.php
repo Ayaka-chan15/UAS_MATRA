@@ -31,7 +31,7 @@ class UserController extends Controller
             'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_PJ])],
         ]);
 
-        $user = User::create($data);
+        $user = DB::transaction(fn () => User::create($data));
 
         return response()->json([
             'data' => $user->only(['id', 'name', 'email', 'phone', 'role']),
@@ -65,7 +65,7 @@ class UserController extends Controller
             'password' => ['missing'],
         ]);
 
-        $user->update($data);
+        DB::transaction(fn () => $user->update($data));
 
         return response()->json([
             'data' => $user->only(['id', 'name', 'email', 'phone', 'role']),

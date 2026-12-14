@@ -1,71 +1,29 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MATRA-FINAL
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem pengelolaan alokasi dan penggunaan ruangan Rumpun Matematika FMIPA UNJ. Laravel 12, Blade, HTML/CSS/JavaScript murni (tanpa framework JavaScript). Fondasi MATRAS, fitur tambahan dari UAS_MATRA-revisi.
 
-## Log pengerjaan controller
+**Pengguna versi Revisi:** ikuti [panduan upgrade aman](docs/FINAL.md#upgrade-dari-uas_matra-revisi). Pertahankan database, APP_KEY, dan akun lama. Jangan jalankan `migrate:fresh`, `db:seed`, atau `key:generate` terhadap instalasi lama. Kedua belas migrasi sama dengan versi Revisi; tidak ada migrasi tambahan yang dibuat.
 
-### 28 November 2026
+## Instalasi baru (database baru khusus MATRA)
 
-- Menambahkan login dan logout berbasis sesi Laravel, serta pembatasan akses Admin dan PJ.
-- Melengkapi CRUD akun, mata kuliah, dosen, ruang, dan penugasan PJ.
-- Menambahkan jadwal mingguan, konfirmasi PJ, dan pelepasan otomatis slot yang belum dikonfirmasi sampai H-1 pukul 23:59 WIB.
-- Menambahkan pengajuan dan review booking. Persetujuan menetapkan slot sebagai `RESERVED` dan menolak permintaan pesaing dalam satu transaksi.
-- Menyediakan API publik untuk ruang dan pertemuan, serta dashboard sesuai role.
+1. Pastikan PHP >= 8.2, Composer, dan ekstensi PHP Laravel serta driver database tersedia.
+2. Jalankan `composer install`.
+3. Salin `.env.example` ke `.env`, konfigurasi database baru dan `APP_URL`, lalu jalankan `php artisan key:generate` (hanya untuk instalasi baru).
+4. Jalankan `php artisan migrate`. Untuk database baru, buat Admin melalui `php artisan db:seed --class=AdminSeeder` dengan `SEED_ADMIN_EMAIL` dan `SEED_ADMIN_PASSWORD` yang sudah diatur.
+5. Jalankan `php artisan serve`, dan pada terminal terpisah `php artisan schedule:work`. Buka http://127.0.0.1:8000.
 
-Pengujian mencakup sesi dan pembatasan role lewat Postman CLI, validasi CRUD, dan dua persetujuan booking bersamaan pada MariaDB terpisah. Hanya satu booking berhasil disetujui.
+Frontend aktif berada di `public/assets/` dan `resources/views/frontend/`. Tidak perlu menjalankan npm untuk halaman MATRA. `composer run setup` hanya menyiapkan dependensi dan `.env` jika belum ada; lakukan konfigurasi, migrasi dan pembuatan key dengan langkah yang sesuai jenis instalasi.
 
-## About Laravel
+## Fitur dan aturan bisnis
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Alokasi rutin satu semester (tanggal efektif), validasi bentrokan ruangan/dosen, dan pembatalan jadwal salah input oleh Admin tanpa menghapus sejarah. Tidak ada edit jadwal kuliah.
+- PJ mengklaim/melepas slot rutin dan mengajukan peminjaman slot dilepas atau ruang kosong tanpa jadwal; persetujuan tetap oleh Admin.
+- Status efektif dan scheduler: `PENDING_CONFIRMATION`, `CONFIRMED`, `AVAILABLE`, `RESERVED`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`. Batas klaim H-1 pukul 23:59:59 WIB. Status waktu tidak membuktikan kehadiran fisik.
+- Kalender publik mingguan, pencarian interval, detail ruang dan pengajuan, monitoring, kalender konflik harian Admin, audit log, reset/ganti password, gedung/lantai.
+- Session/CSRF, middleware role pada halaman dan API, lock ruangan dalam transaksi alokasi.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Pengujian dan deployment
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+`php artisan config:clear` lalu `php artisan test` menjalankan tes Laravel dengan SQLite in-memory yang dipaksa oleh phpunit.xml dan guard pengujian. Tes concurrency dan browser E2E memerlukan database demo terisolasi. Hasil pemeriksaan serta batasannya ada di [docs/FINAL.md](docs/FINAL.md). Contoh konfigurasi production ada di `deploy/`.
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Belum terverifikasi sebagai production-ready:** pemeriksaan sintaks dan smoke test browser dengan API tiruan berhasil, tetapi runtime Laravel/PHPUnit, E2E terhadap server, dan pengujian paralel MySQL perlu dijalankan di lingkungan lengkap. SMTP diperlukan untuk reset password melalui email.

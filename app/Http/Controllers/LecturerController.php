@@ -23,7 +23,7 @@ class LecturerController extends Controller
             'name' => ['required', 'string', 'max:255'],
         ]);
 
-        $lecturer = Lecturer::create($data);
+        $lecturer = DB::transaction(fn () => Lecturer::create($data));
 
         return response()->json([
             'data' => $lecturer->only(['lecturer_code', 'name']),
@@ -58,7 +58,7 @@ class LecturerController extends Controller
             'lecturer_code' => ['missing'],
         ]);
 
-        $lecturer->update($data);
+        DB::transaction(fn () => $lecturer->update($data));
 
         return response()->json([
             'data' => $lecturer->only(['lecturer_code', 'name']),

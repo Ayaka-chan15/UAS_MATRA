@@ -36,14 +36,17 @@ class AcademicSchedule extends Model
     {
         return $this->belongsTo(Subject::class, 'subject_code', 'subject_code');
     }
+
     public function lecturer(): BelongsTo
     {
         return $this->belongsTo(Lecturer::class, 'lecturer_code', 'lecturer_code');
     }
+
     public function room(): BelongsTo
     {
         return $this->belongsTo(Room::class, 'room_code', 'room_code');
     }
+
     public function occurrences(): HasMany
     {
         return $this->hasMany(ScheduleOccurrence::class, 'academic_schedule_id', 'id');

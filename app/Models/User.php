@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -10,9 +11,11 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
     public const ROLE_ADMIN = 'ADMIN';
+
     public const ROLE_PJ = 'PJ';
 
     /**
@@ -55,14 +58,17 @@ class User extends Authenticatable
     {
         return $this->hasMany(Pj::class, 'user_id', 'id');
     }
+
     public function confirmedOccurrences(): HasMany
     {
         return $this->hasMany(ScheduleOccurrence::class, 'confirmed_by', 'id');
     }
+
     public function bookingRequests(): HasMany
     {
         return $this->hasMany(BookingRequest::class, 'requested_by', 'id');
     }
+
     public function reviewedBookings(): HasMany
     {
         return $this->hasMany(BookingRequest::class, 'reviewed_by', 'id');
@@ -72,6 +78,7 @@ class User extends Authenticatable
     {
         return $this->role === self::ROLE_ADMIN;
     }
+
     public function isPj(): bool
     {
         return $this->role === self::ROLE_PJ;

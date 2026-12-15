@@ -92,12 +92,16 @@ class BookingRequestController extends Controller
             $assignment = $request->user()->pjs()->where('subject_code', $data['subject_code'])->activeOn($occurrence->occurrence_date->toDateString())->sharedLock()->first();
             abort_unless($assignment, 403, 'Mata kuliah ini di luar penugasan PJ Anda pada tanggal pemakaian.');
             abort_if($occurrence->bookingRequests()->where('requested_by', $request->user()->id)->where('status', BookingRequest::STATUS_PENDING)->lockForUpdate()->first(), 409, 'Anda sudah memiliki permintaan PENDING untuk slot ini.');
-            if (! $occurrence->isAvailable()) $occurrence->update(['status' => ScheduleOccurrence::STATUS_AVAILABLE]);
+            if (! $occurrence->isAvailable()) {
+                $occurrence->update(['status' => ScheduleOccurrence::STATUS_AVAILABLE]);
+            }
+
             return $occurrence->bookingRequests()->create([
                 'subject_code' => $data['subject_code'], 'requested_by' => $request->user()->id,
                 'purpose' => $data['purpose'], 'status' => BookingRequest::STATUS_PENDING,
             ]);
         }, 3);
+
         return response()->json(['data' => FrontendData::booking($booking->load(FrontendData::bookingRelations()), now()->startOfSecond(), false)], 201);
     }
 
@@ -105,13 +109,16 @@ class BookingRequestController extends Controller
     {
         return $this->review($request, $booking, BookingRequest::STATUS_CANCELLED, null);
     }
+
     public function approve(Request $request, string $booking): JsonResponse
     {
         return $this->review($request, $booking, BookingRequest::STATUS_APPROVED, null);
     }
+
     public function reject(Request $request, string $booking): JsonResponse
     {
         $data = $request->validate(['rejection_reason' => ['required', 'string', 'max:1000']]);
+
         return $this->review($request, $booking, BookingRequest::STATUS_REJECTED, $data['rejection_reason']);
     }
 
@@ -122,7 +129,9 @@ class BookingRequestController extends Controller
             RoomAllocation::lock($found->occurrence->room_code);
             $occurrence = ScheduleOccurrence::query()->lockForUpdate()->findOrFail($found->occurrence_id);
             $locked = $occurrence->bookingRequests()->lockForUpdate()->findOrFail($found->id);
-            if ($decision === BookingRequest::STATUS_CANCELLED) abort_unless((int) $locked->requested_by === (int) $request->user()->id, 403, 'Permintaan ini bukan milik Anda.');
+            if ($decision === BookingRequest::STATUS_CANCELLED) {
+                abort_unless((int) $locked->requested_by === (int) $request->user()->id, 403, 'Permintaan ini bukan milik Anda.');
+            }
             abort_unless($locked->status === BookingRequest::STATUS_PENDING, 409, 'Permintaan sudah diproses.');
             $at = now()->startOfSecond();
             $review = $decision === BookingRequest::STATUS_CANCELLED ? [] : ['reviewed_by' => $request->user()->id, 'reviewed_at' => $at];
@@ -134,11 +143,15 @@ class BookingRequestController extends Controller
                 // Tolak pesaing, termasuk slot mandiri dengan ID berbeda dan irisan sebagian.
                 $ids = RoomAllocation::overlap($occurrence->room_code, $occurrence->occurrence_date->toDateString(), $occurrence->start_time, $occurrence->end_time)->lockForUpdate()->pluck('id');
                 $competitors = BookingRequest::query()->whereIn('occurrence_id', $ids)->where('status', BookingRequest::STATUS_PENDING)->where('id', '<>', $locked->id)->lockForUpdate()->get();
-                foreach ($competitors as $competitor) $competitor->update($review + ['status' => BookingRequest::STATUS_REJECTED, 'rejection_reason' => 'Peminjaman lain pada interval yang bertabrakan sudah disetujui.']);
+                foreach ($competitors as $competitor) {
+                    $competitor->update($review + ['status' => BookingRequest::STATUS_REJECTED, 'rejection_reason' => 'Peminjaman lain pada interval yang bertabrakan sudah disetujui.']);
+                }
             }
             $locked->update($review + ['status' => $decision, 'rejection_reason' => $reason]);
+
             return $locked->refresh();
         }, 3);
+
         return response()->json(['data' => FrontendData::booking($reviewed->load(FrontendData::bookingRelations()), now()->startOfSecond(), $request->user()->isAdmin())]);
     }
 }

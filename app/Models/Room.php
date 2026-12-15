@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Room extends Model
 {
     protected $primaryKey = 'room_code';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
@@ -33,6 +35,7 @@ class Room extends Model
     {
         return $this->hasMany(AcademicSchedule::class, 'room_code', 'room_code');
     }
+
     public function scheduleOccurrences(): HasMany
     {
         return $this->hasMany(ScheduleOccurrence::class, 'room_code', 'room_code');

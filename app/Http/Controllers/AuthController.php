@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\CheckPasswordSession;
 use App\Models\User;
 use App\Support\Audit;
-use App\Http\Middleware\CheckPasswordSession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;

@@ -17,7 +17,7 @@ class CheckPasswordSession
     {
         $current = self::fingerprint($request->user());
         $saved = $request->session()->get('matra_password');
-        if ($saved !== null && $request->session()->get('matra_password_user') === $request->user()->id && !hash_equals($saved, $current)) {
+        if ($saved !== null && $request->session()->get('matra_password_user') === $request->user()->id && ! hash_equals($saved, $current)) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -28,6 +28,7 @@ class CheckPasswordSession
         }
         $request->session()->put('matra_password_user', $request->user()->id);
         $request->session()->put('matra_password', $current);
+
         return $next($request);
     }
 }

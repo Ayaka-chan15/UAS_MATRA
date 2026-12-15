@@ -22,6 +22,7 @@ class CalendarController extends Controller
         $result = $rows->map(function ($o) use ($at) {
             $status = OccurrenceWindow::statusAt($o, $at);
             $approved = $o->bookingRequests->firstWhere('status', BookingRequest::STATUS_APPROVED);
+
             return [
                 'id' => $o->id, 'room_code' => $o->room_code, 'start_time' => $o->start_time, 'end_time' => $o->end_time,
                 'status' => $status, 'subject' => $approved?->subject?->name ?? $o->academicSchedule?->subject?->name ?? $o->bookingRequests->first()?->subject?->name ?? 'Peminjaman mandiri',
@@ -34,16 +35,23 @@ class CalendarController extends Controller
         })->values()->all();
         foreach ($result as &$row) {
             $row['conflicts'] = [];
-            if ($row['pending'] > 1) $row['conflicts'][] = 'Beberapa pengajuan bersaing untuk slot ini';
+            if ($row['pending'] > 1) {
+                $row['conflicts'][] = 'Beberapa pengajuan bersaing untuk slot ini';
+            }
             foreach ($result as $other) {
-                if ($other['id'] === $row['id'] || $row['start_time'] >= $other['end_time'] || $other['start_time'] >= $row['end_time']) continue;
+                if ($other['id'] === $row['id'] || $row['start_time'] >= $other['end_time'] || $other['start_time'] >= $row['end_time']) {
+                    continue;
+                }
                 if ($row['room_code'] === $other['room_code'] && ($row['occupied'] || $row['pending']) && ($other['occupied'] || $other['pending'])) {
                     $row['conflicts'][] = ($row['occupied'] && $other['occupied'] ? 'Konflik alokasi' : 'Potensi konflik pengajuan').' #'.$other['id'];
                 }
-                if ($row['lecturer_code'] && $row['lecturer_code'] === $other['lecturer_code'] && $row['occupied'] && $other['occupied'] && $row['status'] !== 'RESERVED' && $other['status'] !== 'RESERVED') $row['conflicts'][] = 'Konflik dosen #'.$other['id'];
+                if ($row['lecturer_code'] && $row['lecturer_code'] === $other['lecturer_code'] && $row['occupied'] && $other['occupied'] && $row['status'] !== 'RESERVED' && $other['status'] !== 'RESERVED') {
+                    $row['conflicts'][] = 'Konflik dosen #'.$other['id'];
+                }
             }
         }
         unset($row);
-        return response()->json(['data' => array_values(array_filter($result, fn ($row) => !isset($data['room_code']) || $row['room_code'] === $data['room_code']))])->header('Cache-Control', 'no-store');
+
+        return response()->json(['data' => array_values(array_filter($result, fn ($row) => ! isset($data['room_code']) || $row['room_code'] === $data['room_code']))])->header('Cache-Control', 'no-store');
     }
 }

@@ -2,19 +2,19 @@
 
 use App\Http\Controllers\AcademicScheduleController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CalendarController;
-use App\Http\Controllers\PasswordController;
-use App\Http\Middleware\CheckPasswordSession;
-use App\Models\AuditLog;
 use App\Http\Controllers\BookingRequestController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LecturerController;
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PJController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\ScheduleOccurrenceController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\CheckPasswordSession;
+use App\Models\AuditLog;
 use Illuminate\Support\Facades\Route;
 
 Route::get('csrf-token', [AuthController::class, 'csrfToken'])

@@ -1,9 +1,9 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\CheckPasswordSession;
+use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'frontend.index');
+Route::view('/', 'frontend.pages.index');
 
 foreach ([
     'index' => 'index',
@@ -21,12 +21,12 @@ foreach ([
     'layananPeminjaman' => 'layanan-peminjaman',
     'jadwalRuangan' => 'jadwal-ruangan',
 ] as $page => $view) {
-    Route::view('/'.$page.'.html', 'frontend.'.$view);
+    Route::view('/'.$page.'.html', 'frontend.pages.'.$view);
 }
 
 foreach (['dashboardPJ' => ['dashboard-pj', 'PJ'], 'dashboardAdmin' => ['dashboard-admin', 'ADMIN']] as $page => [$view, $role]) {
     Route::get('/'.$page.'.html', function () use ($view) {
-        return response()->view('frontend.'.$view, [], 200, [
+        return response()->view('frontend.pages.'.$view, [], 200, [
             'Cache-Control' => 'no-store',
         ]);
     })->middleware(['auth:web', CheckPasswordSession::class, 'role:'.$role]);

@@ -8,8 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class BookingRequest extends Model
 {
     public const STATUS_PENDING = 'PENDING';
+
     public const STATUS_APPROVED = 'APPROVED';
+
     public const STATUS_REJECTED = 'REJECTED';
+
     public const STATUS_CANCELLED = 'CANCELLED';
 
     protected $fillable = [
@@ -34,14 +37,17 @@ class BookingRequest extends Model
     {
         return $this->belongsTo(ScheduleOccurrence::class, 'occurrence_id', 'id');
     }
+
     public function subject(): BelongsTo
     {
         return $this->belongsTo(Subject::class, 'subject_code', 'subject_code');
     }
+
     public function requester(): BelongsTo
     {
         return $this->belongsTo(User::class, 'requested_by', 'id');
     }
+
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by', 'id');

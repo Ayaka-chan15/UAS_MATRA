@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -27,8 +28,9 @@ class PasswordController extends Controller
             Password::sendResetLink($data);
         } catch (\Throwable $e) {
             // Jangan log exception transport karena dapat berisi isi pesan reset.
-            \Illuminate\Support\Facades\Log::warning('Pengiriman tautan reset MATRA gagal. Periksa konfigurasi mail.');
+            Log::warning('Pengiriman tautan reset MATRA gagal. Periksa konfigurasi mail.');
         }
+
         return response()->json(['message' => 'Jika email terdaftar, tautan reset akan dikirim.']);
     }
 
@@ -40,15 +42,20 @@ class PasswordController extends Controller
         ]);
         DB::transaction(function () use ($data) {
             $user = User::query()->where('email', $data['email'])->lockForUpdate()->first();
-            if (! $user) throw ValidationException::withMessages(['email' => 'Tautan reset tidak valid atau kedaluwarsa.']);
+            if (! $user) {
+                throw ValidationException::withMessages(['email' => 'Tautan reset tidak valid atau kedaluwarsa.']);
+            }
             $status = Password::reset($data, function (User $user, string $password) {
                 $this->replacePassword($user, $password);
                 Audit::record('PASSWORD_RESET', 'User', $user->id, null, null, $user);
                 event(new PasswordReset($user));
             });
-            if ($status !== Password::PASSWORD_RESET) throw ValidationException::withMessages(['email' => 'Tautan reset tidak valid atau kedaluwarsa.']);
+            if ($status !== Password::PASSWORD_RESET) {
+                throw ValidationException::withMessages(['email' => 'Tautan reset tidak valid atau kedaluwarsa.']);
+            }
         });
         $this->endSession($request);
+
         return response()->json(['message' => 'Password berhasil direset. Silakan login kembali.']);
     }
 
@@ -60,12 +67,15 @@ class PasswordController extends Controller
         ]);
         DB::transaction(function () use ($request, $data) {
             $user = User::query()->lockForUpdate()->findOrFail($request->user()->id);
-            if (!Hash::check($data['current_password'], $user->password)) throw ValidationException::withMessages(['current_password' => 'Password saat ini tidak benar.']);
+            if (! Hash::check($data['current_password'], $user->password)) {
+                throw ValidationException::withMessages(['current_password' => 'Password saat ini tidak benar.']);
+            }
             $this->replacePassword($user, $data['password']);
             Password::getRepository()->delete($user);
             Audit::record('PASSWORD_CHANGE', 'User', $user->id, null, null, $user);
         });
         $this->endSession($request);
+
         return response()->json(['message' => 'Password berhasil diubah. Silakan login kembali.']);
     }
 

@@ -9,8 +9,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Pj extends Model
 {
     protected $table = 'pj';
+
     protected $primaryKey = 'pj_code';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
@@ -33,11 +36,12 @@ class Pj extends Model
     {
         return $this->belongsTo(User::class, 'user_id', 'id');
     }
+
     public function subject(): BelongsTo
     {
         return $this->belongsTo(Subject::class, 'subject_code', 'subject_code');
     }
-    
+
     public function scopeActiveOn(Builder $query, ?string $date = null): Builder
     {
         $date ??= now()->toDateString();

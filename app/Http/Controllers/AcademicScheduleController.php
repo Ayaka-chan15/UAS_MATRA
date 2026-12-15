@@ -4,13 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\AcademicSchedule;
 use App\Models\BookingRequest;
-use App\Support\OccurrenceWindow;
-use App\Support\RoomAllocation;
 use App\Models\Lecturer;
 use App\Models\Room;
 use App\Models\ScheduleOccurrence;
 use App\Models\Subject;
 use App\Support\FrontendData;
+use App\Support\OccurrenceWindow;
+use App\Support\RoomAllocation;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -105,10 +105,12 @@ class AcademicScheduleController extends Controller
 
         return response()->json(['data' => FrontendData::schedule($schedule->load(['subject', 'lecturer']))], 201);
     }
+
     public function cancellationPreview(string $schedule): JsonResponse
     {
         $item = AcademicSchedule::findOrFail($schedule);
         $future = OccurrenceWindow::future($item->occurrences()->getQuery(), now())->where('status', '<>', ScheduleOccurrence::STATUS_CANCELLED);
+
         return response()->json(['data' => [
             'future' => (clone $future)->count(),
             'blocked' => (clone $future)->where(fn ($q) => $q->whereIn('status', [ScheduleOccurrence::STATUS_CONFIRMED, ScheduleOccurrence::STATUS_RESERVED])
@@ -134,10 +136,14 @@ class AcademicScheduleController extends Controller
                     || $slot->bookingRequests()->whereIn('status', [BookingRequest::STATUS_PENDING, BookingRequest::STATUS_APPROVED])->lockForUpdate()->first(),
                     409, 'Ada klaim atau pengajuan/peminjaman aktif. Selesaikan terlebih dahulu.');
             }
-            foreach ($future as $slot) $slot->update(['status' => ScheduleOccurrence::STATUS_CANCELLED]);
+            foreach ($future as $slot) {
+                $slot->update(['status' => ScheduleOccurrence::STATUS_CANCELLED]);
+            }
             $item->update(['cancelled_at' => now(), 'cancelled_by' => $request->user()->id, 'cancellation_reason' => $data['reason']]);
+
             return $item;
         }, 3);
+
         return response()->json(['data' => FrontendData::schedule($item->load(['subject', 'lecturer'])->loadCount('occurrences'))]);
     }
 }

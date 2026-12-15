@@ -231,9 +231,9 @@ window.MatraRooms = (() => {
             const searchUrl = U.query("/cariRuang&Lab.html", filters);
             const calendarUrl = U.query("/jadwalRuangan.html", {date, ruang: code});
             container.innerHTML = `
-                <p class="RKTop">
-                    <a class="fromBeranda" href="index.html">Beranda</a> /
-                    <a class="fromBeranda" href="${U.escape(searchUrl)}">${kind}</a> /
+                <p class="breadcrumb">
+                    <a class="breadcrumb-link" href="index.html">Beranda</a> /
+                    <a class="breadcrumb-link" href="${U.escape(searchUrl)}">${kind}</a> /
                     <span class="current">${U.escape(room.room_code)}</span>
                 </p>
                 <section class="bagian-detail">

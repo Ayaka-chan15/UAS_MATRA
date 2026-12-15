@@ -27,6 +27,7 @@ class RoomAllocation
             ->where(fn ($q) => $q->whereNotNull('academic_schedule_id')->orWhereIn('status', [ScheduleOccurrence::STATUS_RESERVED, ScheduleOccurrence::STATUS_IN_PROGRESS]))
             ->lockForUpdate()->first() !== null;
     }
+
     public static function approvalConflict(ScheduleOccurrence $slot): bool
     {
         return self::overlap($slot->room_code, $slot->occurrence_date->toDateString(), $slot->start_time, $slot->end_time)

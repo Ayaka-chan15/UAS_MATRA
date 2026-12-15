@@ -49,7 +49,7 @@ MOCK = '''() => {
 
 
 def load(page, view, role, scripts):
-    markup = (ROOT / f'resources/views/frontend/{view}.blade.php').read_text(encoding='utf-8')
+    markup = (ROOT / f'resources/views/frontend/pages/{view}.blade.php').read_text(encoding='utf-8')
     markup = re.sub(r'<script\b[^>]*>.*?</script>', '', markup, flags=re.S)
     markup = re.sub(r'<link\b[^>]*>', '', markup)
     markup = re.sub(r"\{\{\s*asset\('([^']+)'\)\s*\}\}", '', markup)

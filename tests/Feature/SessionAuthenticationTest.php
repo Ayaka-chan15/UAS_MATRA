@@ -12,11 +12,11 @@ class SessionAuthenticationTest extends TestCase
 
     public function test_guest_can_open_login_and_assets_but_cannot_open_private_pages(): void
     {
-        $this->get('/')->assertOk()->assertViewIs('frontend.index')
+        $this->get('/')->assertOk()->assertViewIs('frontend.pages.index')
             ->assertSee('/assets/js/index.js', false)->assertSee('/assets/css/style.css', false);
-        $this->get('/loginPJ.html')->assertOk()->assertViewIs('frontend.login-pj')
+        $this->get('/loginPJ.html')->assertOk()->assertViewIs('frontend.pages.login-pj')
             ->assertSee('/assets/js/auth.js', false);
-        $this->get('/jadwalRuangan.html')->assertOk()->assertViewIs('frontend.jadwal-ruangan')
+        $this->get('/jadwalRuangan.html')->assertOk()->assertViewIs('frontend.pages.jadwal-ruangan')
             ->assertSee('/assets/js/rooms.js', false);
         $this->assertFileExists(public_path('assets/js/auth.js'));
         $this->assertFileExists(public_path('assets/css/style.css'));
@@ -41,7 +41,7 @@ class SessionAuthenticationTest extends TestCase
         $this->getJson('/api/me')->assertOk()->assertExactJson(['data' => [
             'id' => $user->id, 'name' => $user->name, 'role' => 'PJ',
         ]])->assertHeader('Cache-Control', 'no-store, private');
-        $this->get('/dashboardPJ.html')->assertOk()->assertViewIs('frontend.dashboard-pj')
+        $this->get('/dashboardPJ.html')->assertOk()->assertViewIs('frontend.pages.dashboard-pj')
             ->assertHeader('Cache-Control', 'no-store, private');
         $this->get('/dashboardAdmin.html')->assertForbidden();
         $this->postJson('/api/logout')->assertNoContent();
@@ -56,7 +56,7 @@ class SessionAuthenticationTest extends TestCase
         $this->postJson('/api/login', [
             'email' => $user->email, 'password' => 'password', 'role' => 'PJ',
         ])->assertOk()->assertJsonPath('data.role', 'ADMIN');
-        $this->get('/dashboardAdmin.html')->assertOk()->assertViewIs('frontend.dashboard-admin');
+        $this->get('/dashboardAdmin.html')->assertOk()->assertViewIs('frontend.pages.dashboard-admin');
         $this->get('/dashboardPJ.html')->assertForbidden();
     }
 

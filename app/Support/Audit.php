@@ -30,7 +30,9 @@ class Audit
     public static function observe(string $class): void
     {
         $class::created(function (Model $model) {
-            if (auth()->check()) self::record('CREATE', class_basename($model), $model->getKey(), null, $model->getAttributes());
+            if (auth()->check()) {
+                self::record('CREATE', class_basename($model), $model->getKey(), null, $model->getAttributes());
+            }
         });
         $class::updated(function (Model $model) {
             $changed = array_values(array_diff(array_keys($model->getChanges()), ['updated_at', 'password', 'remember_token']));
@@ -39,7 +41,9 @@ class Audit
             }
         });
         $class::deleted(function (Model $model) {
-            if (auth()->check()) self::record('DELETE', class_basename($model), $model->getKey(), $model->getAttributes());
+            if (auth()->check()) {
+                self::record('DELETE', class_basename($model), $model->getKey(), $model->getAttributes());
+            }
         });
     }
 }

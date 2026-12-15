@@ -12,7 +12,7 @@ Sistem pengelolaan alokasi dan penggunaan ruangan Rumpun Matematika FMIPA UNJ. L
 4. Jalankan `php artisan migrate`. Untuk database baru, buat Admin melalui `php artisan db:seed --class=AdminSeeder` dengan `SEED_ADMIN_EMAIL` dan `SEED_ADMIN_PASSWORD` yang sudah diatur.
 5. Jalankan `php artisan serve`, dan pada terminal terpisah `php artisan schedule:work`. Buka http://127.0.0.1:8000.
 
-Frontend aktif berada di `public/assets/` dan `resources/views/frontend/`. Tidak perlu menjalankan npm untuk halaman MATRA. `composer run setup` hanya menyiapkan dependensi dan `.env` jika belum ada; lakukan konfigurasi, migrasi dan pembuatan key dengan langkah yang sesuai jenis instalasi.
+Frontend aktif berada di `resources/views/frontend/` (view halaman, layout, dan komponen bersama) serta `public/assets/` (stylesheet dan modul JavaScript). Tidak perlu menjalankan npm untuk halaman MATRA. `composer run setup` hanya menyiapkan dependensi dan `.env` jika belum ada; lakukan konfigurasi, migrasi dan pembuatan key dengan langkah yang sesuai jenis instalasi.
 
 ## Fitur dan aturan bisnis
 

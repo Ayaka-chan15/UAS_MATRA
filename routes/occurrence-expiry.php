@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\BookingRequest;
 use App\Models\ScheduleOccurrence;
 use App\Support\Audit;
 use App\Support\OccurrenceWindow;
@@ -18,10 +17,13 @@ Artisan::command('occurrences:release-expired', function () {
                 $changed += DB::transaction(function () use ($slot, $at) {
                     RoomAllocation::lock($slot->room_code);
                     $locked = ScheduleOccurrence::query()->lockForUpdate()->find($slot->id);
-                    if (! $locked || $locked->status !== ScheduleOccurrence::STATUS_PENDING_CONFIRMATION || $locked->confirmation_deadline->gte($at)) return 0;
+                    if (! $locked || $locked->status !== ScheduleOccurrence::STATUS_PENDING_CONFIRMATION || $locked->confirmation_deadline->gte($at)) {
+                        return 0;
+                    }
                     $before = $locked->getAttributes();
                     $locked->update(['status' => ScheduleOccurrence::STATUS_AVAILABLE]);
                     Audit::record('AUTO_RELEASE', 'ScheduleOccurrence', $locked->id, $before, $locked->getAttributes());
+
                     return 1;
                 }, 3);
             }
@@ -39,12 +41,17 @@ Artisan::command('occurrences:sync-status', function () {
                 $changed += DB::transaction(function () use ($slot, $at) {
                     RoomAllocation::lock($slot->room_code);
                     $locked = ScheduleOccurrence::query()->lockForUpdate()->find($slot->id);
-                    if (! $locked || $locked->status === ScheduleOccurrence::STATUS_CANCELLED) return 0;
+                    if (! $locked || $locked->status === ScheduleOccurrence::STATUS_CANCELLED) {
+                        return 0;
+                    }
                     $status = OccurrenceWindow::statusAt($locked, $at);
-                    if ($status === $locked->status) return 0;
+                    if ($status === $locked->status) {
+                        return 0;
+                    }
                     $before = $locked->getAttributes();
                     $locked->update(['status' => $status]);
                     Audit::record($status === ScheduleOccurrence::STATUS_AVAILABLE ? 'AUTO_RELEASE' : 'AUTO_STATUS', 'ScheduleOccurrence', $locked->id, $before, $locked->getAttributes());
+
                     return 1;
                 }, 3);
             }

@@ -62,7 +62,7 @@
                     </button>
                     <div class="dash-submenu" id="submenu3" hidden>
                         <a href="#fasilitas">Daftar Fasilitas</a>
-                        <a href="#operasional">Operasional Ruang</a>
+                        <a href="#operasional">Operasional Ruang (belum tersedia)</a>
                         <a href="#aktivitas">Riwayat Aktivitas</a>
                     </div>
                     <button class="dash-menu-induk" type="button" aria-controls="submenu4" aria-expanded="false">
@@ -82,7 +82,7 @@
                     </button>
                     <div class="dash-submenu" id="submenu5" hidden>
                         <a href="#monitor">Konfirmasi H-1</a>
-                        <a href="#laporan">Laporan Ketidaksesuaian</a>
+                        <a href="#laporan">Laporan Ketidaksesuaian (belum tersedia)</a>
                     </div>
             </div>
             <div class="dash-sidebar-bawah">

@@ -16,7 +16,7 @@
         <div class="KiriHeader"><img class="imgMatra" src="{{ asset('assets/images/matra-logo.svg') }}" width="46" height="46" alt="Logo MATRA"><a href="index.html" class="Matra">Matra</a></div>
         <div class="KananHeader">
             <nav><a href="index.html">Beranda</a><a href="cariRuang&Lab.html">Cari Ruang & Lab</a><a href="FAQ.html">Petunjuk</a></nav>
-            <div class="actions"><button class="btn-pj" type="button" onclick="moveToLoginPage()">Masuk Sebagai PJ</button><button class="menu-btn" id="menuBtn" type="button" aria-label="Buka navigasi" aria-expanded="false">☰</button></div>
+            <div class="actions"><button class="btn-pj" type="button" onclick="moveToLoginPage()">Login</button><button class="menu-btn" id="menuBtn" type="button" aria-label="Buka navigasi" aria-expanded="false">☰</button></div>
         </div>
     </header>
     <main class="wadah public-calendar">

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Matra</title>
+    <title>MATRA - Login Admin</title>
     <script src="{{ asset('assets/js/auth.js') }}" defer></script>
     <script src="{{ asset('assets/js/index.js') }}" defer></script>
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
@@ -12,7 +12,7 @@
 <body class="auth-page">
     <div class="topbar">
         <div>
-            <span>Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Negri Jakarta</span>
+            <span>Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Negeri Jakarta</span>
         </div>
     </div>
 
@@ -29,24 +29,25 @@
                 <a href="FAQ.html">FAQ</a>
             </nav>
             <div class="actions">
-                <button class="btn-pj" id="btnPJ" type="button" onclick="moveToLoginPage()">Masuk Sebagai PJ</button>
+                <button class="btn-pj" id="btnPJ" type="button" onclick="moveToLoginPage()">Login</button>
                 <button class="menu-btn" id="menuBtn" type="button">☰</button>
             </div>
         </div>
     </header>
 
-    <main class="wadah">
+    <main>
+    <div class="wadah">
        <p class="RKTop">
         <a class="fromBeranda" href="index.html">Beranda</a>
         <span>/</span>
         <span class="current">Login Admin</span>
        </p>
-    </main>
+    </div>
     
     <div class="container">
         <div class="content">
             <div class="contact-info">
-                <h3 class="info-title">Selamat datang Admin</h3>
+                <p class="info-title">Selamat datang, Admin</p>
                 <div class="gambar-info" aria-label="Ilustrasi mahasiswa MATRA">
                     <img class="tokoh-utama-info" src="{{ asset('assets/images/main.webp') }}" alt="#">
                 </div>
@@ -54,12 +55,12 @@
 
             <div class="card-login">
                 <div class="frameBtnLogin">
-                    <a class="BtnLogin" href="loginPJ.html">Log-in Sebagai PJ</a>
-                    <a class="chosenBtnLogin" href="loginAdmin.html">Log-in Sebagain Admin</a>
+                    <a class="BtnLogin" href="loginPJ.html">Login PJ</a>
+                    <a class="chosenBtnLogin" href="loginAdmin.html">Login Admin</a>
                 </div>
                 <div class="card-login-login">
                     <form action="/api/login" method="post" class="form-login" data-login>
-                    <h3 class="title">Silahkan Masukan Akun Anda</h3>
+                    <h1 class="title">Masuk dengan akun Admin Anda</h1>
                     <div class="input-box">
                         <input id="admin-email" type="email" name="email" class="input" autocomplete="username" maxlength="255" required>
                         <label for="admin-email">Email</label>
@@ -72,13 +73,14 @@
                     </div>
                     <p class="pesanError" id="error" role="alert"></p>
                     <a class="dash-lihat-semua" href="/forgotPassword.html">Lupa password?</a>
-                    <input type="submit" value="Sign In" class="btn-submit">
+                    <input type="submit" value="Login" class="btn-submit">
                 </form>
                 </div>
             </div>
         </div>
     </div>
 
+    </main>
     <footer>
         <div class="wadah">
             <div class="footer-atas">
@@ -105,7 +107,7 @@
                 <div class="footer-kolom">
                     <h3>BANTUAN & AKSES</h3>
                     <a href="FAQ.html">Petunjuk peminjaman</a>
-                    <a href="loginPJ.html">Masuk sebagai PJ</a>
+                    <a href="loginPJ.html">Login</a>
                     <a href="loginAdmin.html">Login Admin</a>
                 </div>
             </div>

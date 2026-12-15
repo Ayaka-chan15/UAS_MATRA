@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Matra</title>
+    <title>MATRA - Layanan Akademik</title>
     <script src="{{ asset('assets/js/index.js') }}" defer></script>
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
 <body>
     <div class="topbar">
         <div>
-            <span>Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Negri Jakarta</span>
+            <span>Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Negeri Jakarta</span>
         </div>
     </div>
 
@@ -28,13 +28,14 @@
                 <a href="FAQ.html">FAQ</a>
             </nav>
             <div class="actions">
-                <button class="btn-pj" id="btnPJ" type="button" onclick="moveToLoginPage()">Masuk Sebagai PJ</button>
+                <button class="btn-pj" id="btnPJ" type="button" onclick="moveToLoginPage()">Login</button>
                 <button class="menu-btn" id="menuBtn" type="button">☰</button>
             </div>
         </div>
     </header>
 
-    <main class="wadah">
+    <main>
+    <div class="wadah">
        <p class="RKTop">
         <a class="fromBeranda" href="index.html">Beranda</a>
         <span>/</span>
@@ -44,9 +45,9 @@
        </p>
        <h1 class="RKP1">Layanan Akademik</h1>
        <p class="RKdesk">Informasi administrasi dan bantuan akademik untuk mahasiswa.</p>
-    </main>
+    </div>
     
-    <main class="displayLayanan">
+    <div class="displayLayanan">
         <div class="kiri-akademik">
             <img class="kiri-akademik-gambar" src="{{ asset('assets/images/layanan-akademik.webp') }}" alt="">
         </div>
@@ -73,6 +74,7 @@
             </div>
             
         </div>
+    </div>
     </main>
 
     <footer>
@@ -101,7 +103,7 @@
                 <div class="footer-kolom">
                     <h3>BANTUAN & AKSES</h3>
                     <a href="FAQ.html">Petunjuk peminjaman</a>
-                    <a href="loginPJ.html">Masuk sebagai PJ</a>
+                    <a href="loginPJ.html">Login</a>
                     <a href="loginAdmin.html">Login Admin</a>
                 </div>
             </div>

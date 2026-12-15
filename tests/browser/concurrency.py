@@ -19,8 +19,12 @@ ADMIN_EMAIL = os.environ.get('MATRA_TEST_ADMIN_EMAIL', 'admin@matra.test')
 ADMIN_PASSWORD = os.environ.get('MATRA_TEST_ADMIN_PASSWORD', 'Admin#12345')
 PJ_PASSWORD = os.environ.get('MATRA_TEST_PJ_PASSWORD', 'Pj#123456')
 
+# On Windows, a second local PHP process can serve the same isolated test DB.
+SECOND_BASE = os.environ.get('MATRA_TEST_SECOND_URL', BASE).rstrip('/')
+
 class Client:
-    def __init__(self, email, password):
+    def __init__(self, email, password, base=BASE):
+        self.base = base
         self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
         self.csrf = self.request('GET', '/csrf-token', expected=200)[1]['token']
         self.request('POST', '/login', {'email': email, 'password': password}, 200)
@@ -29,7 +33,7 @@ class Client:
     def request(self, method, path, body=None, expected=None):
         headers = {'Accept': 'application/json', 'Content-Type': 'application/json'}
         if method != 'GET': headers['X-CSRF-TOKEN'] = self.csrf
-        req = urllib.request.Request(BASE + '/api' + path, data=json.dumps(body or {}).encode() if method != 'GET' else None, headers=headers, method=method)
+        req = urllib.request.Request(self.base + '/api' + path, data=json.dumps(body or {}).encode() if method != 'GET' else None, headers=headers, method=method)
         try:
             res = self.opener.open(req, timeout=25)
         except urllib.error.HTTPError as e:
@@ -50,8 +54,8 @@ def race(*jobs):
         return list(pool.map(go, jobs))
 
 admin = Client(ADMIN_EMAIL, ADMIN_PASSWORD)
-admin2 = Client(ADMIN_EMAIL, ADMIN_PASSWORD)
-pj1 = Client('pj1@matra.test', PJ_PASSWORD)
+admin2 = Client(ADMIN_EMAIL, ADMIN_PASSWORD, SECOND_BASE)
+pj1 = Client('pj1@matra.test', PJ_PASSWORD, SECOND_BASE)
 pj1b = Client('pj1@matra.test', PJ_PASSWORD)
 pj2 = Client('pj2@matra.test', PJ_PASSWORD)
 day = (dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).date() + dt.timedelta(days=14))
@@ -67,8 +71,8 @@ def approve(client, bid, expected=None):
     return client.request('PATCH', f'/booking-requests/{bid}/approve', {}, expected)
 
 # Overlap partial, different occurrence IDs, independent admin sessions.
-a = free(pj1,'MK-KOMASY','08:00','10:00')[1]['data']['id']
-b = free(pj2,'MK-PWEB','09:00','11:00')[1]['data']['id']
+a = free(pj1,'CS-102','08:00','10:00')[1]['data']['id']
+b = free(pj2,'CS-106','09:00','11:00')[1]['data']['id']
 results = race(lambda:approve(admin,a), lambda:approve(admin2,b))
 assert sorted(x[0] for x in results)==[200,409], results
 rows = admin.request('GET','/public/occurrences?date='+day.isoformat()+'&room_code='+room,expected=200)[1]['data']
@@ -76,13 +80,13 @@ assert len(rows)==1 and rows[0]['status']=='RESERVED', rows
 print('PASS: persetujuan dua interval beririsan hanya menghasilkan satu alokasi')
 
 # Adjacent intervals and other room are allowed; boundary chosen after both competitors.
-c=free(pj1,'MK-KOMASY','11:00','12:00')[1]['data']['id']
-d=free(pj2,'MK-PWEB','11:00','12:00',room2)[1]['data']['id']
+c=free(pj1,'CS-102','11:00','12:00')[1]['data']['id']
+d=free(pj2,'CS-106','11:00','12:00',room2)[1]['data']['id']
 assert [x[0] for x in race(lambda:approve(admin,c),lambda:approve(admin2,d))]==[200,200]
 print('PASS: interval tidak beririsan / ruangan berbeda dapat disetujui')
 
 # Duplicate request from same account, simultaneous browser sessions.
-results=race(lambda:free(pj1,'MK-KOMASY','15:00','16:00',expected=None),lambda:free(pj1b,'MK-KOMASY','15:00','16:00',expected=None))
+results=race(lambda:free(pj1,'CS-102','15:00','16:00',expected=None),lambda:free(pj1b,'CS-102','15:00','16:00',expected=None))
 assert sorted(x[0] for x in results)==[201,409], results
 bid=next(x[1]['data']['id'] for x in results if x[0]==201)
 print('PASS: pengajuan duplikat PJ tidak tercatat dua kali')
@@ -93,19 +97,19 @@ assert sorted(x[0] for x in results)==[200,409], results
 print('PASS: persetujuan dan pembatalan bersamaan konsisten')
 
 # Original released schedule still works and has same exclusivity.
-schedule=admin.request('POST','/academic-schedules',{'subject_code':'MK-KOMASY','lecturer_code':'DSN-01','room_code':room,'day_of_week':day.isoweekday(),'start_time':'17:00','end_time':'18:00','effective_from':day.isoformat(),'effective_to':day.isoformat()},201)[1]['data']
+schedule=admin.request('POST','/academic-schedules',{'subject_code':'CS-102','lecturer_code':'DSN-01','room_code':room,'day_of_week':day.isoweekday(),'start_time':'17:00','end_time':'18:00','effective_from':day.isoformat(),'effective_to':day.isoformat()},201)[1]['data']
 rows=admin.request('GET','/public/occurrences?date='+day.isoformat()+'&room_code='+room,expected=200)[1]['data']
 slot=next(x['id'] for x in rows if x['start_time']=='17:00:00')
 pj1.request('PATCH',f'/occurrences/{slot}/release',{},200)
-a=pj1.request('POST','/booking-requests',{'occurrence_id':slot,'subject_code':'MK-KOMASY','purpose':'Pengujian slot lepas'},201)[1]['data']['id']
-b=pj2.request('POST','/booking-requests',{'occurrence_id':slot,'subject_code':'MK-PWEB','purpose':'Pengujian slot lepas'},201)[1]['data']['id']
+a=pj1.request('POST','/booking-requests',{'occurrence_id':slot,'subject_code':'CS-102','purpose':'Pengujian slot lepas'},201)[1]['data']['id']
+b=pj2.request('POST','/booking-requests',{'occurrence_id':slot,'subject_code':'CS-106','purpose':'Pengujian slot lepas'},201)[1]['data']['id']
 results=race(lambda:approve(admin,a),lambda:approve(admin2,b))
 assert sorted(x[0] for x in results)==[200,409], results
 print('PASS: mekanisme slot lepas lama tetap eksklusif')
 
 # Schedule creation vs free approval; schedule should not consume pending/approved booking.
-e=free(pj2,'MK-PWEB','19:00','20:00')[1]['data']['id']
-new_schedule={'subject_code':'MK-KOMASY','lecturer_code':'DSN-01','room_code':room,'day_of_week':day.isoweekday(),'start_time':'19:30','end_time':'20:30','effective_from':day.isoformat(),'effective_to':day.isoformat()}
+e=free(pj2,'CS-106','19:00','20:00')[1]['data']['id']
+new_schedule={'subject_code':'CS-102','lecturer_code':'DSN-01','room_code':room,'day_of_week':day.isoweekday(),'start_time':'19:30','end_time':'20:30','effective_from':day.isoformat(),'effective_to':day.isoformat()}
 results=race(lambda:approve(admin,e),lambda:admin2.request('POST','/academic-schedules',new_schedule))
 assert [x[0] for x in results]==[200,409], results
 print('PASS: pembuatan jadwal dan persetujuan peminjaman tidak bertabrakan')

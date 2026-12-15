@@ -67,7 +67,7 @@
                         <span class="dash-chevron">⌄</span>
                     </button>
                     <div class="dash-submenu" id="submenu4" hidden>
-                        <a href="#lapor">Lapor Ketidaksesuaian</a>
+                        <a href="#lapor">Lapor Ketidaksesuaian (belum tersedia)</a>
                         <a href="#identitas">Identitas & Akses</a>
                         <a href="#password">Ganti Password</a>
                     </div>

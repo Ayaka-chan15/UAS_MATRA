@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Matra</title>
+    <title>MATRA - Pertanyaan umum</title>
     <script src="{{ asset('assets/js/index.js') }}" defer></script>
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
 <body>
     <div class="topbar">
         <div>
-            <span>Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Negri Jakarta</span>
+            <span>Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Negeri Jakarta</span>
         </div>
     </div>
 
@@ -28,7 +28,7 @@
                 <a href="FAQ.html">FAQ</a>
             </nav>
             <div class="actions">
-                <button class="btn-pj" id="btnPJ" type="button" onclick="moveToLoginPage()">Masuk Sebagai PJ</button>
+                <button class="btn-pj" id="btnPJ" type="button" onclick="moveToLoginPage()">Login</button>
                 <button class="menu-btn" id="menuBtn" type="button">☰</button>
             </div>
         </div>
@@ -42,7 +42,7 @@
        </p>
 
        <h1 class="RKP1">Pusat Pertanyaan / Kendala Peminjaman Ruang</h1>
-       <p class="RKdesk">Periksa Apakah Pertanyaan / Kendala yang Kamu Alami Ada di Bawah Ini. Pertanyaan Lebih Lanjut Hubungi Admin.</p>
+       <p class="RKdesk">Jika pertanyaan Anda belum terjawab, hubungi Admin.</p>
        <section class="account-info">
            <h2>Bagaimana mendapat akun PJ?</h2>
            <p>Admin membuat akun dan menetapkan mata kuliah beserta periode tugas. Login menggunakan email dan password akun tersebut.</p>
@@ -85,7 +85,7 @@
                 <div class="footer-kolom">
                     <h3>BANTUAN & AKSES</h3>
                     <a href="FAQ.html">Petunjuk peminjaman</a>
-                    <a href="loginPJ.html">Masuk sebagai PJ</a>
+                    <a href="loginPJ.html">Login</a>
                     <a href="loginAdmin.html">Login Admin</a>
                 </div>
             </div>

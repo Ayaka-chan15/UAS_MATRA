@@ -111,9 +111,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             const data = new FormData(form);
+            const body = {email: data.get("email").trim(), password: data.get("password")};
+            if (form.dataset.loginRole) {
+                body.role = form.dataset.loginRole;
+            }
             const result = await MatraAuth.request("/api/login", {
                 method: "POST",
-                body: {email: data.get("email").trim(), password: data.get("password")},
+                body,
             });
             window.location.replace(MatraAuth.dashboardUrl(result.data.role));
         } catch (error) {

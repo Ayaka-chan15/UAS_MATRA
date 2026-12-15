@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MATRA - Login Admin</title>
+    @include('partials.favicon')
     <script src="{{ asset('assets/js/auth.js') }}" defer></script>
     <script src="{{ asset('assets/js/index.js') }}" defer></script>
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
@@ -59,7 +60,7 @@
                     <a class="chosenBtnLogin" href="loginAdmin.html">Login Admin</a>
                 </div>
                 <div class="card-login-login">
-                    <form action="/api/login" method="post" class="form-login" data-login>
+                    <form action="/api/login" method="post" class="form-login" data-login data-login-role="ADMIN">
                     <h1 class="title">Masuk dengan akun Admin Anda</h1>
                     <div class="input-box">
                         <input id="admin-email" type="email" name="email" class="input" autocomplete="username" maxlength="255" required>

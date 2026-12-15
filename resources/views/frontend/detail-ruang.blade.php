@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MATRA - Detail Ruangan</title>
+    @include('partials.favicon')
     <script src="{{ asset('assets/js/auth.js') }}" defer></script>
     <script src="{{ asset('assets/js/ui.js') }}" defer></script>
     <script src="{{ asset('assets/js/rooms.js') }}" defer></script>

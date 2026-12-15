@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Matra</title>
+    <title>MATRA - Beranda</title>
     <script src="{{ asset('assets/js/index.js') }}" defer></script>
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
 <body>
     <div class="topbar">
         <div>
-            <span>Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Negri Jakarta</span>
+            <span>Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Negeri Jakarta</span>
         </div>
     </div>
 
@@ -28,13 +28,13 @@
                 <a href="FAQ.html">FAQ</a>
             </nav>
             <div class="actions">
-                <button class="btn-pj" id="btnPJ" type="button" onclick="moveToLoginPage()">Masuk Sebagai PJ</button>
+                <button class="btn-pj" id="btnPJ" type="button" onclick="moveToLoginPage()">Login</button>
                 <button class="menu-btn" id="menuBtn" type="button">☰</button>
             </div>
         </div>
     </header>
 
-    <div class="wadah">
+    <main class="wadah">
         <section class="bagian-utama-beranda" aria-labelledby="judul-beranda">
             <div class="teks-utama">
                 <h1 id="judul-beranda">Temukan ruang.<span>Pastikan jadwalnya.</span></h1>
@@ -56,7 +56,7 @@
                 <img class="tokoh-utama" src="{{ asset('assets/images/main.webp') }}" alt="#">
             </div>
         </section>
-    </div>
+    </main>
     
     <footer>
         <div class="wadah">
@@ -84,7 +84,7 @@
                 <div class="footer-kolom">
                     <h3>BANTUAN & AKSES</h3>
                     <a href="FAQ.html">Petunjuk peminjaman</a>
-                    <a href="loginPJ.html">Masuk sebagai PJ</a>
+                    <a href="loginPJ.html">Login</a>
                     <a href="loginAdmin.html">Login Admin</a>
                 </div>
             </div>

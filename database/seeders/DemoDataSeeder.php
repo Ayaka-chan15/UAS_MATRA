@@ -25,16 +25,16 @@ class DemoDataSeeder extends Seeder
 
         // --- Ruang & lab (kode memakai tanda hubung karena validasi alpha_dash) ---
         $rooms = [
-            ['GDS-507', 'Lab Komputer', 'Gedung Dewi Sartika', 5, 32],
-            ['GDS-508', 'Lab Komputer', 'Gedung Dewi Sartika', 5, 28],
-            ['GDS-512', 'Lab Komputer', 'Gedung Dewi Sartika', 5, 36],
-            ['GDS-514', 'Lab Komputer', 'Gedung Dewi Sartika', 5, 30],
-            ['GDS-515', 'Lab Komputer', 'Gedung Dewi Sartika', 5, 30],
-            ['GDS-517', 'Ruang Kelas', 'Gedung Dewi Sartika', 5, 45],
-            ['GDS-607', 'Ruang Kelas', 'Gedung Dewi Sartika', 6, 45],
-            ['GDS-608', 'Ruang Kelas', 'Gedung Dewi Sartika', 6, 45],
-            ['GDS-613', 'Ruang Kelas', 'Gedung Dewi Sartika', 6, 40],
-            ['GDM-215', 'Ruang Kelas', 'Gedung M', 2, 40],
+            ['SIM-LAB-01', 'Lab Komputer', 'Gedung Simulasi Alfa', 1, 24],
+            ['SIM-LAB-02', 'Lab Komputer', 'Gedung Simulasi Alfa', 1, 26],
+            ['SIM-LAB-03', 'Lab Komputer', 'Gedung Simulasi Alfa', 1, 32],
+            ['SIM-LAB-04', 'Lab Komputer', 'Gedung Simulasi Alfa', 2, 20],
+            ['SIM-LAB-05', 'Lab Komputer', 'Gedung Simulasi Alfa', 2, 28],
+            ['SIM-KLS-01', 'Ruang Kelas', 'Gedung Simulasi Beta', 1, 36],
+            ['SIM-KLS-02', 'Ruang Kelas', 'Gedung Simulasi Beta', 1, 42],
+            ['SIM-KLS-03', 'Ruang Kelas', 'Gedung Simulasi Beta', 1, 48],
+            ['SIM-KLS-04', 'Ruang Kelas', 'Gedung Simulasi Beta', 2, 34],
+            ['SIM-KLS-05', 'Ruang Kelas', 'Gedung Simulasi Beta', 2, 44],
         ];
         foreach ($rooms as [$code, $type, $building, $floor, $capacity]) {
             Room::updateOrCreate(['room_code' => $code], [
@@ -102,19 +102,19 @@ class DemoDataSeeder extends Seeder
             // subject_code, lecturer_code, room_code, hari (1=Senin..5=Jumat), mulai, selesai
 
             // === Senin (1) ===
-            ['CS-103', 'DSN-01', 'GDS-512', 1, '10:15', '12:45'], // Pemrograman Berorientasi Objek
-            ['CS-106', 'DSN-02', 'GDS-508', 1, '13:15', '15:45'], // Basis Data
+            ['CS-103', 'DSN-01', 'SIM-LAB-03', 1, '10:15', '12:45'], // Pemrograman Berorientasi Objek
+            ['CS-106', 'DSN-02', 'SIM-LAB-02', 1, '13:15', '15:45'], // Basis Data
 
             // === Selasa (2) ===
-            ['CS-107', 'DSN-04', 'GDS-508', 2, '07:45', '10:15'], // Pengantar Kecerdasan Buatan
-            ['CS-105', 'DSN-02', 'GDS-512', 2, '10:15', '12:45'], // Metode Numerik
+            ['CS-107', 'DSN-04', 'SIM-LAB-02', 2, '07:45', '10:15'], // Pengantar Kecerdasan Buatan
+            ['CS-105', 'DSN-02', 'SIM-LAB-03', 2, '10:15', '12:45'], // Metode Numerik
 
             // === Rabu (3) ===
-            ['CS-104', 'DSN-03', 'GDS-514', 3, '07:45', '10:15'], // Perancangan dan Pemrograman Web
-            ['CS-102', 'DSN-04', 'GDS-607', 3, '13:30', '15:10'], // Teknologi dan Masyarakat
+            ['CS-104', 'DSN-03', 'SIM-LAB-04', 3, '07:45', '10:15'], // Perancangan dan Pemrograman Web
+            ['CS-102', 'DSN-04', 'SIM-KLS-02', 3, '13:30', '15:10'], // Teknologi dan Masyarakat
 
             // === Kamis (4) ===
-            ['CS-101', 'DSN-05', 'GDS-514', 4, '07:45', '10:15'], // Interaksi Manusia dan Komputer
+            ['CS-101', 'DSN-05', 'SIM-LAB-04', 4, '07:45', '10:15'], // Interaksi Manusia dan Komputer
         ];
 
         $created = [];

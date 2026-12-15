@@ -2,6 +2,7 @@ window.MatraMaster = (() => {
     const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
     })[c]);
+    const codePattern = String.raw`pattern="[A-Za-z0-9_\-]+" title="Gunakan huruf, angka, tanda hubung, atau garis bawah."`;
     const configs = {
         akun: {resource: "users", key: "id", title: "Akun pengguna", singular: "akun", columns: ["Nama", "Email", "Role"]},
         matakuliah: {resource: "subjects", key: "subject_code", title: "Mata kuliah", singular: "mata kuliah", columns: ["Kode", "Nama mata kuliah"]},
@@ -155,17 +156,17 @@ window.MatraMaster = (() => {
                         fields.push(select("role", "Role", [["PJ", "PJ"], ["ADMIN", "ADMIN"]], "PJ"));
                     }
                 } else if (page === "matakuliah" || page === "dosen") {
-                    fields.push(input(config.key, "Kode", row[config.key], "text", `required maxlength="255" pattern="[A-Za-z0-9_-]+" ${id ? "readonly" : ""}`));
+                    fields.push(input(config.key, "Kode", row[config.key], "text", `required maxlength="255" ${codePattern} ${id ? "readonly" : ""}`));
                     fields.push(input("name", page === "dosen" ? "Nama dosen" : "Nama mata kuliah", row.name, "text", 'required maxlength="255"'));
                 } else if (page === "fasilitas") {
-                    fields.push(input("room_code", "Kode ruang", row.room_code, "text", `required maxlength="255" pattern="[A-Za-z0-9_-]+" ${id ? "readonly" : ""}`));
+                    fields.push(input("room_code", "Kode ruang", row.room_code, "text", `required maxlength="255" ${codePattern} ${id ? "readonly" : ""}`));
                     fields.push(select("type", "Jenis ruang", [["Ruang Kelas", "Ruang Kelas"], ["Lab Komputer", "Lab Komputer"]], row.type));
                     fields.push(input("building", "Gedung (opsional)", row.building, "text", 'maxlength="255"'));
                     fields.push(input("floor", "Lantai (opsional)", row.floor, "number", 'min="0" max="100" step="1"'));
                     fields.push(input("capacity", "Kapasitas orang", row.capacity, "number", 'required min="1" max="4294967295" step="1"'));
                     fields.push(`<label for="master-facilities">Fasilitas (satu per baris, opsional)</label><textarea id="master-facilities" name="facilities" rows="4">${escape((row.facilities || []).join("\n"))}</textarea>`);
                 } else {
-                    fields.push(input("pj_code", "Kode penugasan", row.pj_code, "text", `required maxlength="255" pattern="[A-Za-z0-9_-]+" ${id ? "readonly" : ""}`));
+                    fields.push(input("pj_code", "Kode penugasan", row.pj_code, "text", `required maxlength="255" ${codePattern} ${id ? "readonly" : ""}`));
                     if (!id) {
                         fields.push(select("user_id", "Akun PJ", users.filter((user) => user.role === "PJ").map((user) => [user.id, `${user.name} (${user.email})`])));
                         fields.push(select("subject_code", "Mata kuliah", subjects.map((subject) => [subject.subject_code, `${subject.subject_code} · ${subject.name}`])));

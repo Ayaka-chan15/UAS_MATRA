@@ -1,9 +1,22 @@
 function moveToLoginPage() { window.location.href = "/loginPJ.html"; }
 const menuBtn = document.getElementById("menuBtn");
-menuBtn?.addEventListener("click", () => {
-    const open = document.querySelector("nav").classList.toggle("open");
-    menuBtn.setAttribute("aria-expanded", String(open));
-});
+if (menuBtn) {
+    const nav = document.querySelector("header nav");
+    nav.id ||= "navigasi-utama";
+    menuBtn.setAttribute("aria-controls", nav.id);
+    function setMenu(open) {
+        nav.classList.toggle("open", open);
+        menuBtn.setAttribute("aria-expanded", String(open));
+        menuBtn.setAttribute("aria-label", open ? "Tutup navigasi" : "Buka navigasi");
+    }
+    setMenu(false);
+    menuBtn.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || !nav.classList.contains("open")) return;
+        setMenu(false);
+        menuBtn.focus();
+    });
+}
 document.querySelectorAll(".input").forEach(input => {
     const sync = () => input.parentElement.classList.toggle("focus", input === document.activeElement || input.value !== "");
     input.addEventListener("focus", sync);

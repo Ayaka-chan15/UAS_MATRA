@@ -69,7 +69,7 @@ with sync_playwright() as p:
     nav(a, 'jadwal')
     a.get_by_role('button', name='Tambah jadwal mingguan').click()
     form = a.locator('#dialogDashboard form')
-    for name, value in {'subject_code': 'MK-KOMASY', 'lecturer_code': 'DSN-01', 'room_code': room, 'day_of_week': str(day.isoweekday())}.items():
+    for name, value in {'subject_code': 'CS-102', 'lecturer_code': 'DSN-01', 'room_code': room, 'day_of_week': str(day.isoweekday())}.items():
         form.locator(f'[name={name}]').select_option(value)
     for name, value in {'start_time': '17:00', 'end_time': '18:00', 'effective_from': date, 'effective_to': date}.items():
         form.locator(f'[name={name}]').fill(value)
@@ -92,8 +92,8 @@ with sync_playwright() as p:
     owner.locator('#dialogDashboard').get_by_role('button', name='Ya, lepas ruangan').click()
     expect(table_row(owner, room)).to_contain_text('Tersedia')
     login(borrower, 'PJ', 'pj2@matra.test', pj_password)
-    book(borrower, f'/dashboardPJ.html?room={room}&date={date}&start=08%3A00&end=10%3A00#ajukan', 'MK-PWEB')
-    book(borrower, f'/dashboardPJ.html?occurrence={slot_id}#ajukan', 'MK-PWEB')
+    book(borrower, f'/dashboardPJ.html?room={room}&date={date}&start=08%3A00&end=10%3A00#ajukan', 'CS-106')
+    book(borrower, f'/dashboardPJ.html?occurrence={slot_id}#ajukan', 'CS-106')
     nav(a, 'antrean')
     a.locator('[data-workflow-filter] [name=date]').fill(date)
     a.locator('[data-workflow-filter] form').get_by_role('button', name='Terapkan filter').click()
@@ -104,14 +104,14 @@ with sync_playwright() as p:
     borrower.reload()
     expect(borrower.locator('#isiDashboard tr').filter(has_text=room).filter(has_text='Disetujui')).to_have_count(2)
     # Verify independent request cancellation through the UI.
-    book(borrower, f'/dashboardPJ.html?room={room}&date={date}&start=11%3A00&end=12%3A00#ajukan', 'MK-PWEB')
+    book(borrower, f'/dashboardPJ.html?room={room}&date={date}&start=11%3A00&end=12%3A00#ajukan', 'CS-106')
     borrower.locator('#isiDashboard tr').filter(has_text=room).filter(has_text='Menunggu keputusan').get_by_role('button', name='Batalkan', exact=True).click()
     borrower.locator('#dialogDashboard').get_by_role('button', name='Batalkan pengajuan').click()
     expect(borrower.locator('#isiDashboard tr').filter(has_text=room).filter(has_text='Dibatalkan')).to_have_count(1)
     # Verify admin cancellation of erroneous unclaimed schedule and history.
     wrong = room + '-ERR'
     api(a, '/api/rooms', 'POST', {'room_code': wrong, 'type': 'Ruang Kelas', 'capacity': 20})
-    api(a, '/api/academic-schedules', 'POST', {'subject_code':'MK-BASDAT','lecturer_code':'DSN-02','room_code':wrong,'day_of_week':day.isoweekday(),'start_time':'19:00','end_time':'20:00','effective_from':date,'effective_to':date})
+    api(a, '/api/academic-schedules', 'POST', {'subject_code':'CS-104','lecturer_code':'DSN-02','room_code':wrong,'day_of_week':day.isoweekday(),'start_time':'19:00','end_time':'20:00','effective_from':date,'effective_to':date})
     nav(a, 'jadwal')
     table_row(a, wrong).get_by_role('button', name='Batalkan jadwal').click()
     a.locator('#dialogDashboard [name=reason]').fill('Kesalahan input pengujian')

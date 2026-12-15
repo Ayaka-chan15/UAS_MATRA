@@ -127,7 +127,10 @@ header{
 }
 .tokoh-utama{
     width: 350px;
-    height : 450px;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 350 / 450;
+    object-fit: contain;
     margin: 0 auto;
 }
 footer {
@@ -771,9 +774,8 @@ nav a:hover,nav a.active{
     margin: 0;
 }
 .layanan{
-    width: 345px;
-    min-width: 345px;
-    height: 345px;
+    width: min(345px, 100%);
+    min-width: 0;
     min-height: 345px;
     border: #bdbdbd solid 1px;
     border-radius: 5%;
@@ -800,14 +802,16 @@ nav a:hover,nav a.active{
     margin-top: 15px;
 }
 .kiri-akademik{
-    width: 450px;
-    min-width: 450px;
+    width: min(450px, 100%);
     height: 300px;
     background-color: rgba(243, 244, 244, 0.95);
     display: flex;
     justify-content: center;  
     align-items: center;
     border-radius: 5%;
+}
+.kiri-akademik img{
+    max-width: 100%;
 }
 .kiri-akademik:hover{
     .kiri-akademik-gambar{
@@ -833,10 +837,9 @@ nav a:hover,nav a.active{
     width: 150px;
 }
 .kanan-akademik{
-    width: 650px;
-    min-width: 480px;
-    height: 350px;
-    min-height: 350px;
+    width: min(650px, 100%);
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
     border: #eaeaea solid 1px;
     border-radius: 5%;
     padding: 20px;
@@ -847,27 +850,21 @@ nav a:hover,nav a.active{
     align-items: center;
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 20px;
     padding-top: 25px;
 }
-.isi-kanan-akademik-atas{
-    gap: 300px;
-    border-bottom: #bdbdbd solid 1px;
-}
+.isi-kanan-akademik-atas,
 .isi-kanan-akademik-tengah{
-    gap: 243px;
     border-bottom: #bdbdbd solid 1px;
 }
-.isi-kanan-akademik-bawah{
-    gap: 255px;
-}
-.isi-kanan-akademik-atas,.isi-kanan-akademik-tengah,.isi-kanan-akademik-bawah{
-    width: 95%;
-    padding: 10px;
-    display: flex;
-    flex-wrap: wrap;
+.isi-kanan-akademik-atas,.isi-kanan-akademik-tengah,.isi-kanan-akademik-bawah,
+.isi-kanan-peminjaman-atas,.isi-kanan-peminjaman-tengah,.isi-kanan-peminjaman-bawah{
+    padding: 10px 10px 15px;
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 4px 16px;
     align-items: center;
-    padding-bottom: 15px;
 }
 .isi-kanan-akademik-persyaratan{
     padding: 10px;
@@ -877,8 +874,12 @@ nav a:hover,nav a.active{
     padding-top: 10px;
     font-size: 15px;
 }
+.layanan .anjing,
+.kanan-akademik .anjing,
+.kanan-akademik .kuda{
+    color: #46586b;
+}
 .kuda{
-    color: #bdbdbd;
     font-size: 12px;
     margin: 0;
     padding-top: 10px;
@@ -888,6 +889,9 @@ nav a:hover,nav a.active{
     padding-top: 20px;
 }
 .oppa{
+    display: inline-block;
+    max-width: 100%;
+    box-sizing: border-box;
     background: #0b6b66;
     color: white;
     font-weight: 600;
@@ -895,30 +899,12 @@ nav a:hover,nav a.active{
     border-radius: 15px;
     border: none;
     cursor: pointer; 
-    white-space: nowrap;
     text-decoration: none;
 }
 .oppa:hover{
     background-color: #168680;
     color: #ffffff;
     transition: 0.5s;
-}
-.isi-kanan-peminjaman-atas,.isi-kanan-peminjaman-tengah,.isi-kanan-peminjaman-bawah{
-    width: 95%;
-    padding: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    padding-bottom: 15px;
-}
-.isi-kanan-peminjaman-atas{
-    gap: 197px;
-}
-.isi-kanan-peminjaman-tengah{
-    gap: 137px;
-}
-.isi-kanan-peminjaman-bawah{
-    gap: 150px;
 }
 .Kelas:hover,.layanan:hover{
     border: #004d4d solid 1px;
@@ -1237,15 +1223,6 @@ nav a:hover,nav a.active{
         padding: 10px 16px;
         font-size: 14px;
     }
-    .isi-kanan-akademik-atas{
-        gap: 140px;
-    }
-    .isi-kanan-akademik-tengah{
-        gap: 63px;
-    }
-    .isi-kanan-akademik-bawah{
-        gap: 77px;
-    }
 }
 @media(max-width: 576px){
     .topbar{
@@ -1259,15 +1236,10 @@ nav a:hover,nav a.active{
         padding: 10px 16px;
         font-size: 14px;
     }
-    .isi-kanan-akademik-atas{
-        gap: 142px;
+    .isi-kanan-akademik-atas,.isi-kanan-akademik-tengah,.isi-kanan-akademik-bawah,
+    .isi-kanan-peminjaman-atas,.isi-kanan-peminjaman-tengah,.isi-kanan-peminjaman-bawah{
+        grid-template-columns: 1fr;
     }
-    .isi-kanan-akademik-tengah{
-        gap: 83px;
-    }
-    .isi-kanan-akademik-bawah{
-        gap: 96px;
-    } 
     .footer-atas{
         display: flex;
         flex-direction: column;
@@ -2381,6 +2353,24 @@ nav a:hover,nav a.active{
     display: block;
     margin-top: 12px;
 }
+.dash-dialog [data-schedule-summary] + label {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 18px;
+    cursor: pointer;
+}
+.dash-dialog input[name="checked_schedule"] {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    accent-color: #006569;
+    cursor: pointer;
+}
 .dash-notif{
     padding: 12px 16px;
     border-radius: 9px;
@@ -2610,17 +2600,184 @@ nav a:hover,nav a.active{
     padding: 12px;
     background: #e1f0ee;
 }
-.room-results-title{
+.room-results-head, .room-kind, .room-location {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.room-results-head, .room-kind {
+    justify-content: space-between;
+}
+.room-results-head {
     margin: 24px 0 16px;
-    font-size: 20px;
 }
-.room-card p{
-    margin: 10px 0;
+.room-results-head h2, .room-info h3 {
+    color: #17324d;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
 }
-.room-slot{
-    margin: 16px 0;
+.room-results-head p, .room-info p {
+    margin: 0;
+    font-size: 12px;
+    color: #586d87;
+}
+.room-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+.room-card {
+    background: white;
+    border: 1px solid #dbe6eb;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+}
+.room-card:hover, .room-card:focus-within {
+    border-color: #00817e;
+    box-shadow: 0 4px 14px #00656918;
+}
+.room-detail-link {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    text-decoration: none;
+    color: #006569;
+}
+.room-card a:focus-visible {
+    outline: 3px solid #006569;
+    outline-offset: -4px;
+}
+.room-art {
+    aspect-ratio: 2.4;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 98% 107%, #fff9c0 14%, transparent 14.3%), #f5fafb;
+}
+.room-art .room-illustration {
+    width: 54%;
+    height: auto;
+    background: transparent;
+    margin: 0;
+}
+.room-info {
+    padding: 15px 19px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+}
+.room-kind {
+    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: 700;
+}
+.room-state {
+    text-transform: none;
+    text-align: center;
+    min-width: 92px;
+    padding: 3px 9px;
+    border: 1px solid;
+    border-radius: 6px;
+    font-weight: 600;
+}
+.room-state.open { color: #087835; background: #e9f6ee; border-color: #b6e5c2; }
+.room-state.allocated { color: #006569; background: #e6f6f5; border-color: #90e5df; }
+.room-state.closed { color: #a42b20; background: #fff1ef; border-color: #ffb6ae; }
+.room-info .room-location {
+    margin-top: auto;
+}
+.room-time {
+    border-top: 1px solid #dbe6eb;
+    padding-top: 11px;
+}
+.room-more, .room-book {
+    color: #006569;
+    font-size: 14px;
+    font-weight: 600;
+}
+.room-detail-link:hover .room-more {
+    text-decoration: underline;
+}
+.room-book {
+    text-align: center;
+    padding: 12px;
+    background: #e6f6f5;
+    text-decoration: none;
+}
+.room-book:hover { background: #d2eeeb; }
+@media (max-width: 1000px) {
+    .room-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .room-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.room-illustration {
+    display: block;
+    width: 100%;
+    height: 160px;
+    object-fit: contain;
+    background: #f3f8f7;
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+.gambar-detail .room-illustration {
+    width: min(300px, 72%);
+    height: auto;
+    background: transparent;
+    margin: 0;
+}
+.isi-detail .teks-detail {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.isi-detail .gambar-detail {
+    width: min(42%, 480px);
+    height: auto;
+    aspect-ratio: 8 / 5;
+}
+.lokasi-detail svg { vertical-align: middle; }
+.room-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+.room-detail-actions .tombol-ruang-utama {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 13px;
+    text-decoration: none;
+}
+.room-detail-actions a:hover { background: #084e4a; }
+.room-detail-actions button:disabled {
+    background: #e3e9eb;
+    color: #506070;
+}
+#room-schedule summary {
+    cursor: pointer;
+    color: #006569;
+    font-weight: 600;
     padding: 12px 0;
-    border-top: 1px solid #718096;
+}
+@media (max-width: 800px) {
+    .isi-detail .bagian-detail {
+        flex-direction: column;
+        gap: 24px;
+    }
+    .isi-detail .teks-detail { width: 100%; }
+    .isi-detail .gambar-detail {
+        width: min(100%, 480px);
+        order: -1;
+        min-height: 225px;
+    }
+    .gambar-detail .room-illustration { margin-bottom: 24px; }
 }
 .public-calendar{
     margin-top: 24px;

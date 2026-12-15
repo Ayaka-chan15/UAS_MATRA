@@ -14,7 +14,7 @@
 <body>
     <div class="topbar">
         <div>
-            <span>Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Negri Jakarta</span>
+            <span>Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Negeri Jakarta</span>
         </div>
     </div>
 
@@ -31,7 +31,7 @@
                 <a href="FAQ.html">FAQ</a>
             </nav>
             <div class="actions">
-                <button class="btn-pj" id="btnPJ" type="button" onclick="moveToLoginPage()">Masuk Sebagai PJ</button>
+                <button class="btn-pj" id="btnPJ" type="button" onclick="moveToLoginPage()">Login</button>
                 <button class="menu-btn" id="menuBtn" type="button">☰</button>
             </div>
         </div>
@@ -44,11 +44,10 @@
         <span class="current">Cari Ruang & Lab</span>
        </p>
 
-       <h1 class="RKP1">Cari Ruang / Lab Yang Tepat Untuk Kelas Mu</h1>
-       <p class="RKdesk">Periksa jadwal dan status kelas. Sesuaikan Fasilitas Kelas Dengan Kebutuhan.</p>
+       <h1 class="RKP1">Cari ruang atau lab untuk kelas Anda</h1>
+       <p class="RKdesk">Periksa jadwal, ketersediaan, dan fasilitas ruangan.</p>
+       <div id="publicSearch"></div>
     </main>
-
-    <div class="wadah" id="publicSearch"></div>
 
 <footer>
         <div class="wadah">
@@ -76,7 +75,7 @@
                 <div class="footer-kolom">
                     <h3>BANTUAN & AKSES</h3>
                     <a href="FAQ.html">Petunjuk peminjaman</a>
-                    <a href="loginPJ.html">Masuk sebagai PJ</a>
+                    <a href="loginPJ.html">Login</a>
                     <a href="loginAdmin.html">Login Admin</a>
                 </div>
             </div>

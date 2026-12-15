@@ -11,7 +11,7 @@
 <body>
     <div class="topbar">
         <div>
-            <span>Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Negri Jakarta</span>
+            <span>Fakultas Matematika dan Ilmu Pengetahuan Alam - Universitas Negeri Jakarta</span>
         </div>
     </div>
 
@@ -28,13 +28,14 @@
                 <a href="FAQ.html">FAQ</a>
             </nav>
             <div class="actions">
-                <button class="btn-pj" id="btnPJ" type="button" onclick="moveToLoginPage()">Masuk Sebagai PJ</button>
+                <button class="btn-pj" id="btnPJ" type="button" onclick="moveToLoginPage()">Login</button>
                 <button class="menu-btn" id="menuBtn" type="button">☰</button>
             </div>
         </div>
     </header>
 
-    <main class="wadah">
+    <main>
+    <div class="wadah">
        <p class="RKTop">
         <a class="fromBeranda" href="index.html">Beranda</a>
         <span>/</span>
@@ -42,7 +43,7 @@
         <span>/</span>
         <span class="current">Daftar Akun PJ</span>
        </p>
-    </main>
+    </div>
     
     <section class="wadah account-info">
         <h1 class="RKP1">Akun PJ ditetapkan oleh Admin</h1>
@@ -50,6 +51,7 @@
         <p>Jika akun sudah tersedia, masuk menggunakan email dan password yang diberikan Admin.</p>
         <a class="dash-tombol-utama" href="loginPJ.html">Masuk dengan akun PJ</a>
     </section>
+    </main>
 
     <footer>
         <div class="wadah">
@@ -77,7 +79,7 @@
                 <div class="footer-kolom">
                     <h3>BANTUAN & AKSES</h3>
                     <a href="FAQ.html">Petunjuk peminjaman</a>
-                    <a href="loginPJ.html">Masuk sebagai PJ</a>
+                    <a href="loginPJ.html">Login</a>
                     <a href="loginAdmin.html">Login Admin</a>
                 </div>
             </div>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Lecturer;
+use App\Support\MasterCodeUpdater;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -51,14 +52,30 @@ class LecturerController extends Controller
 
     public function update(Request $request, string $lecturerCode): JsonResponse
     {
-        $lecturer = Lecturer::query()->findOrFail($lecturerCode);
+        Lecturer::query()->findOrFail($lecturerCode);
 
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'lecturer_code' => ['missing'],
+            'lecturer_code' => [
+                'sometimes',
+                'required',
+                'alpha_dash:ascii',
+                'max:255',
+                Rule::unique('lecturers', 'lecturer_code')->ignore($lecturerCode, 'lecturer_code'),
+            ],
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
         ]);
 
-        DB::transaction(fn () => $lecturer->update($data));
+        $lecturer = MasterCodeUpdater::update(
+            Lecturer::class,
+            'lecturers',
+            'lecturer_code',
+            $lecturerCode,
+            $data,
+            [
+                ['academic_schedules', 'lecturer_code', 'lecturers'],
+            ],
+            fn (Lecturer $l): bool => $l->academicSchedules()->exists(),
+        );
 
         return response()->json([
             'data' => $lecturer->only(['lecturer_code', 'name']),

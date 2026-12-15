@@ -4,6 +4,7 @@
 @push('head-scripts')
 <script src="{{ asset('assets/js/auth.js') }}" defer></script>
 <script src="{{ asset('assets/js/ui.js') }}" defer></script>
+<script src="{{ asset('assets/js/pickers.js') }}" defer></script>
 <script src="{{ asset('assets/js/rooms.js') }}" defer></script>
 @endpush
 

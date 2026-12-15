@@ -5,6 +5,7 @@
 @push('head-scripts')
 <script src="{{ asset('assets/js/auth.js') }}" defer></script>
 <script src="{{ asset('assets/js/ui.js') }}" defer></script>
+<script src="{{ asset('assets/js/pickers.js') }}" defer></script>
 <script src="{{ asset('assets/js/rooms.js') }}" defer></script>
 <script src="{{ asset('assets/js/extras.js') }}" defer></script>
 <script src="{{ asset('assets/js/workflow.js') }}" defer></script>
@@ -80,7 +81,6 @@
             @include('frontend.components.dashboard-header', [
                 'context' => 'MATRA / Administrator',
                 'title' => 'Dashboard Admin',
-                'searchTarget' => 'kalender',
                 'avatar' => 'AD',
             ])
             <main class="dash-konten" id="isiDashboard" aria-busy="true"><p role="status">Memeriksa sesi...</p></main>

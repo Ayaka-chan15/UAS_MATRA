@@ -5,6 +5,7 @@
 @push('head-scripts')
 <script src="{{ asset('assets/js/auth.js') }}" defer></script>
 <script src="{{ asset('assets/js/ui.js') }}" defer></script>
+<script src="{{ asset('assets/js/pickers.js') }}" defer></script>
 <script src="{{ asset('assets/js/rooms.js') }}" defer></script>
 <script src="{{ asset('assets/js/extras.js') }}" defer></script>
 <script src="{{ asset('assets/js/workflow.js') }}" defer></script>
@@ -40,6 +41,7 @@
                     'chevron' => '⌄',
                     'links' => [
                         ['href' => '#cari', 'label' => 'Cari Ruang & Kalender'],
+                        ['href' => '#kalender', 'label' => 'Kalender Ruangan'],
                         ['href' => '#ajukan', 'label' => 'Ajukan Peminjaman'],
                     ],
                 ],
@@ -67,7 +69,6 @@
             @include('frontend.components.dashboard-header', [
                 'context' => 'MATRA / Penanggung Jawab',
                 'title' => 'Dashboard PJ',
-                'searchTarget' => 'cari',
                 'avatar' => 'PJ',
             ])
             <main class="dash-konten" id="isiDashboard" aria-busy="true"><p role="status">Memeriksa sesi...</p></main>

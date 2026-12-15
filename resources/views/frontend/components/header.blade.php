@@ -7,6 +7,7 @@
         <nav>
             <a href="index.html">Beranda</a>
             <a href="cariRuang&Lab.html">Cari Ruang & Lab</a>
+            <a href="jadwalRuangan.html">Kalender</a>
             <a href="layananKampus.html">Layanan Kampus</a>
             <a href="FAQ.html">FAQ</a>
         </nav>

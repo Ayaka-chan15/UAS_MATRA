@@ -49,12 +49,23 @@ class SessionAuthenticationTest extends TestCase
         $this->get('/dashboardPJ.html')->assertRedirect('/loginPJ.html');
     }
 
-    public function test_admin_gets_admin_identity_and_access_even_when_client_sends_a_pj_role(): void
+    public function test_cross_role_login_is_rejected_and_role_matching_login_succeeds(): void
     {
-        $user = User::factory()->admin()->create();
+        $admin = User::factory()->admin()->create();
+        $pj = User::factory()->create();
 
         $this->postJson('/api/login', [
-            'email' => $user->email, 'password' => 'password', 'role' => 'PJ',
+            'email' => $admin->email, 'password' => 'password', 'role' => 'PJ',
+        ])->assertUnauthorized();
+        $this->getJson('/api/me')->assertUnauthorized();
+
+        $this->postJson('/api/login', [
+            'email' => $pj->email, 'password' => 'password', 'role' => 'ADMIN',
+        ])->assertUnauthorized();
+        $this->getJson('/api/me')->assertUnauthorized();
+
+        $this->postJson('/api/login', [
+            'email' => $admin->email, 'password' => 'password', 'role' => 'ADMIN',
         ])->assertOk()->assertJsonPath('data.role', 'ADMIN');
         $this->get('/dashboardAdmin.html')->assertOk()->assertViewIs('frontend.pages.dashboard-admin');
         $this->get('/dashboardPJ.html')->assertForbidden();

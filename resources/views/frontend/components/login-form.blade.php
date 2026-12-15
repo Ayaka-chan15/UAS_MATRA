@@ -36,7 +36,7 @@
                             <span aria-hidden="true">Password</span>
                         </div>
                         <p class="auth-error" id="error" role="alert"></p>
-                        <a class="dash-lihat-semua" href="/forgotPassword.html">Lupa password?</a>
+                        <a class="dash-lihat-semua" href="/forgotPassword.html?asal={{ $isPj ? 'pj' : 'admin' }}">Lupa password?</a>
                         <input type="submit" value="Login" class="btn-submit">
                     </form>
                 </div>

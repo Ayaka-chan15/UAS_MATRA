@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Room;
+use App\Support\MasterCodeUpdater;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -35,12 +36,31 @@ class RoomController extends Controller
 
     public function update(Request $request, string $roomCode): JsonResponse
     {
-        $room = Room::query()->findOrFail($roomCode);
+        Room::query()->findOrFail($roomCode);
+
         $data = $request->validate([
-            'room_code' => ['missing'],
+            'room_code' => [
+                'sometimes',
+                'required',
+                'alpha_dash:ascii',
+                'max:255',
+                Rule::unique('rooms', 'room_code')->ignore($roomCode, 'room_code'),
+            ],
             ...$this->roomRules(partial: true),
         ]);
-        DB::transaction(fn () => $room->update($data));
+
+        $room = MasterCodeUpdater::update(
+            Room::class,
+            'rooms',
+            'room_code',
+            $roomCode,
+            $data,
+            [
+                ['academic_schedules', 'room_code', 'rooms'],
+                ['schedule_occurrences', 'room_code', 'rooms'],
+            ],
+            fn (Room $r): bool => $r->academicSchedules()->exists() || $r->scheduleOccurrences()->exists(),
+        );
 
         return $this->roomResponse($room);
     }

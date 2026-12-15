@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Subject;
+use App\Support\MasterCodeUpdater;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -51,14 +52,34 @@ class SubjectController extends Controller
 
     public function update(Request $request, string $subjectCode): JsonResponse
     {
-        $subject = Subject::query()->findOrFail($subjectCode);
+        Subject::query()->findOrFail($subjectCode);
 
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'subject_code' => ['missing'],
+            'subject_code' => [
+                'sometimes',
+                'required',
+                'alpha_dash:ascii',
+                'max:255',
+                Rule::unique('subjects', 'subject_code')->ignore($subjectCode, 'subject_code'),
+            ],
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
         ]);
 
-        DB::transaction(fn () => $subject->update($data));
+        $subject = MasterCodeUpdater::update(
+            Subject::class,
+            'subjects',
+            'subject_code',
+            $subjectCode,
+            $data,
+            [
+                ['pj', 'subject_code', 'subjects'],
+                ['academic_schedules', 'subject_code', 'subjects'],
+                ['booking_requests', 'subject_code', 'subjects'],
+            ],
+            fn (Subject $s): bool => $s->pjs()->exists()
+                || $s->academicSchedules()->exists()
+                || $s->bookingRequests()->exists(),
+        );
 
         return response()->json([
             'data' => $subject->only(['subject_code', 'name']),

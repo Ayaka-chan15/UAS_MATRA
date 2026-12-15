@@ -51,7 +51,7 @@ window.MatraMaster = (() => {
             ? "Perbarui periode tugas. Kode, akun PJ, dan mata kuliah mengikuti penugasan awal."
             : "Pilih akun PJ dan mata kuliah yang sudah dicatat, lalu tentukan periode tugasnya. Kode memakai huruf, angka, tanda hubung, atau garis bawah.";
         return editing
-            ? "Kode mengikuti data awal. Perbarui informasi lainnya sesuai kebutuhan."
+            ? "Kode dan informasi lainnya dapat diperbarui. Relasi jadwal, penugasan, atau peminjaman terkait akan ikut menyesuaikan jika skema mendukung."
             : "Kode memakai huruf, angka, tanda hubung, atau garis bawah.";
     }
 
@@ -156,10 +156,10 @@ window.MatraMaster = (() => {
                         fields.push(select("role", "Role", [["PJ", "PJ"], ["ADMIN", "ADMIN"]], "PJ"));
                     }
                 } else if (page === "matakuliah" || page === "dosen") {
-                    fields.push(input(config.key, "Kode", row[config.key], "text", `required maxlength="255" ${codePattern} ${id ? "readonly" : ""}`));
+                    fields.push(input(config.key, "Kode", row[config.key], "text", `required maxlength="255" ${codePattern}`));
                     fields.push(input("name", page === "dosen" ? "Nama dosen" : "Nama mata kuliah", row.name, "text", 'required maxlength="255"'));
                 } else if (page === "fasilitas") {
-                    fields.push(input("room_code", "Kode ruang", row.room_code, "text", `required maxlength="255" ${codePattern} ${id ? "readonly" : ""}`));
+                    fields.push(input("room_code", "Kode ruang", row.room_code, "text", `required maxlength="255" ${codePattern}`));
                     fields.push(select("type", "Jenis ruang", [["Ruang Kelas", "Ruang Kelas"], ["Lab Komputer", "Lab Komputer"]], row.type));
                     fields.push(input("building", "Gedung (opsional)", row.building, "text", 'maxlength="255"'));
                     fields.push(input("floor", "Lantai (opsional)", row.floor, "number", 'min="0" max="100" step="1"'));
@@ -188,7 +188,12 @@ window.MatraMaster = (() => {
                 }
                 bindMutation(dialog, form, async () => {
                     const body = Object.fromEntries(new FormData(form));
-                    if (id) delete body[config.key];
+                    const editableCodePages = ["matakuliah", "dosen", "fasilitas"];
+                    if (id && !editableCodePages.includes(page)) {
+                        delete body[config.key];
+                    } else if (Object.hasOwn(body, config.key)) {
+                        body[config.key] = String(body[config.key]).trim();
+                    }
                     if (Object.hasOwn(body, "phone")) body.phone = body.phone.trim() || null;
                     if (Object.hasOwn(body, "floor")) body.floor = body.floor === "" ? null : Number(body.floor);
                     if (Object.hasOwn(body, "building")) body.building = body.building.trim() || null;
@@ -196,7 +201,11 @@ window.MatraMaster = (() => {
                     if (Object.hasOwn(body, "user_id")) body.user_id = Number(body.user_id);
                     if (Object.hasOwn(body, "facilities")) body.facilities = body.facilities.split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
                     if (Object.hasOwn(body, "effective_to")) body.effective_to = body.effective_to || null;
-                    await MatraAuth.request(`/api/${config.resource}${id ? "/" + encodeURIComponent(id) : ""}`, {method: id ? "PATCH" : "POST", body});
+                    const saved = await MatraAuth.request(`/api/${config.resource}${id ? "/" + encodeURIComponent(id) : ""}`, {method: id ? "PATCH" : "POST", body});
+                    const updatedCode = saved?.data?.[config.key];
+                    if (id && editableCodePages.includes(page) && updatedCode && updatedCode !== id) {
+                        return `${config.title} berhasil disimpan (kode diperbarui dari ${id} menjadi ${updatedCode}).`;
+                    }
                     return `${config.title} berhasil disimpan.`;
                 });
             } catch (error) {

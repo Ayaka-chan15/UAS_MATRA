@@ -55,6 +55,7 @@ const pageTitles = {
     konfirmasi: "Konfirmasi & Pelepasan",
     monitor: "Monitoring Pertemuan",
     kalender: "Kalender Ruangan",
+    "detail-ruang": "Detail Ruangan",
     cari: "Cari Ruang & Lab",
     ajukan: "Ajukan Peminjaman",
     pengajuan: "Pengajuan Saya",
@@ -69,18 +70,82 @@ const pageTitles = {
 const pagesByRole = {
     ADMIN: [
         "beranda", "akun", "matakuliah", "dosen", "fasilitas", "penugasan", "jadwal",
-        "monitor", "kalender", "antrean", "laporan", "operasional", "aktivitas", "password",
+        "monitor", "kalender", "detail-ruang", "antrean", "laporan", "operasional", "aktivitas", "password",
     ],
-    PJ: ["beranda", "identitas", "konfirmasi", "cari", "ajukan", "pengajuan", "lapor", "password"],
+    PJ: [
+        "beranda", "identitas", "konfirmasi", "cari", "kalender", "detail-ruang",
+        "ajukan", "pengajuan", "lapor", "password",
+    ],
 };
 
-function syncSidebar() {
-    const isMobile = innerWidth <= 850;
-    const isOpen = isMobile && dashboardRoot.classList.contains("buka");
+function buildDashboardUrl(page, params = {}) {
+    const base = dashboardRole === "ADMIN" ? "/dashboardAdmin.html" : "/dashboardPJ.html";
+    const search = new URLSearchParams();
+    for (const [key, value] of Object.entries(params || {})) {
+        if (value !== "" && value !== null && value !== undefined) {
+            search.set(key, String(value));
+        }
+    }
+    const qs = search.toString();
+    return `${base}${qs ? "?" + qs : ""}#${page}`;
+}
 
-    dashboardRoot.querySelector("aside").inert = isMobile && !isOpen;
-    dashboardRoot.querySelector(".dash-isi").inert = isOpen;
-    document.getElementById("tombolSidebarMobile").setAttribute("aria-expanded", String(isOpen));
+function navigateDashboard(page, params = {}, options = {}) {
+    const targetUrl = buildDashboardUrl(page, params);
+    const currentFull = location.pathname + location.search + location.hash;
+    if (options.replace) {
+        history.replaceState({page, params}, "", targetUrl);
+    } else if (targetUrl !== currentFull) {
+        history.pushState({page, params}, "", targetUrl);
+    }
+    if (options.render !== false) {
+        tampilkanHalaman();
+    }
+}
+
+window.MatraDashboard = dashboardRoot ? {
+    role: dashboardRole,
+    basePath: dashboardRole === "ADMIN" ? "/dashboardAdmin.html" : "/dashboardPJ.html",
+    url: buildDashboardUrl,
+    navigate: navigateDashboard,
+    render: () => tampilkanHalaman(),
+} : null;
+
+function syncSidebar() {
+    if (!dashboardRoot) return;
+    const isMobile = innerWidth <= 850;
+    const sidebar = dashboardRoot.querySelector("aside");
+    const contentWrap = dashboardRoot.querySelector(".dash-isi");
+    const mobileMenuButton = document.getElementById("tombolSidebarMobile");
+    const sidebarButton = document.getElementById("tombolSidebar");
+    const tirai = document.getElementById("tirai");
+
+    if (!isMobile && dashboardRoot.classList.contains("buka")) {
+        dashboardRoot.classList.remove("buka");
+    }
+
+    const isMobileOpen = isMobile && dashboardRoot.classList.contains("buka");
+    const isCollapsed = !isMobile && dashboardRoot.classList.contains("ciut");
+
+    sidebar.inert = isMobile && !isMobileOpen;
+    contentWrap.inert = isMobileOpen;
+
+    if (tirai) {
+        tirai.hidden = !isMobileOpen;
+    }
+    if (mobileMenuButton) {
+        mobileMenuButton.setAttribute("aria-expanded", String(isMobileOpen));
+        mobileMenuButton.setAttribute("aria-label", isMobileOpen ? "Tutup sidebar" : "Buka sidebar");
+    }
+    if (sidebarButton) {
+        sidebarButton.setAttribute("aria-expanded", String(isMobile ? isMobileOpen : !isCollapsed));
+        sidebarButton.setAttribute(
+            "aria-label",
+            isMobile
+                ? (isMobileOpen ? "Tutup sidebar" : "Buka sidebar")
+                : (isCollapsed ? "Perluas sidebar" : "Ciutkan sidebar"),
+        );
+    }
 }
 
 function tampilkanHalaman() {
@@ -92,8 +157,13 @@ function tampilkanHalaman() {
 
     if (!allowedPages.includes(page)) page = "beranda";
 
+    const params = new URLSearchParams(location.search);
+    const navPage = page === "detail-ruang"
+        ? (params.get("asal") === "cari" && pageRole === "PJ" ? "cari" : "kalender")
+        : page;
+
     document.querySelectorAll(".dash-submenu").forEach(submenu => {
-        const activeLink = submenu.querySelector(`a[href="#${page}"]`);
+        const activeLink = submenu.querySelector(`a[href="#${navPage}"]`);
         const parentButton = document.querySelector(`[aria-controls="${submenu.id}"]`);
 
         submenu.querySelectorAll("a").forEach(link => {
@@ -111,6 +181,15 @@ function tampilkanHalaman() {
 
         parentButton.classList.toggle("aktif", Boolean(activeLink));
     });
+
+    const headerCalendar = document.querySelector(".dash-tombol-kalender");
+    if (headerCalendar) {
+        headerCalendar.classList.toggle("aktif", page === "kalender");
+        if (page === "kalender") headerCalendar.setAttribute("aria-current", "page");
+        else headerCalendar.removeAttribute("aria-current");
+    }
+
+    document.title = `MATRA - ${pageTitles[page] || "Dashboard"}`;
 
     dashboardContent.innerHTML = `<h1 class="dash-judul-subhalaman">${pageTitles[page]}</h1>`
         + `<p class="dash-keterangan-halaman">Data terhubung ke server MATRA. Waktu ditampilkan dalam WIB.</p>`;
@@ -204,6 +283,7 @@ if (dashboardRoot) {
 
     sidebar.id = "sidebarDashboard";
     mobileMenuButton.setAttribute("aria-controls", sidebar.id);
+    sidebarButton.setAttribute("aria-controls", sidebar.id);
 
     const toggleSidebar = () => {
         if (innerWidth <= 850) {
@@ -211,7 +291,8 @@ if (dashboardRoot) {
             syncSidebar();
             (isOpen ? sidebarButton : mobileMenuButton).focus();
         } else {
-            sidebarButton.setAttribute("aria-expanded", String(!dashboardRoot.classList.toggle("ciut")));
+            dashboardRoot.classList.toggle("ciut");
+            syncSidebar();
         }
     };
 
@@ -254,13 +335,61 @@ if (dashboardRoot) {
     document.querySelectorAll(".dash-menu-induk").forEach(button => {
         button.onclick = () => {
             const submenu = document.getElementById(button.getAttribute("aria-controls"));
+            if (!submenu) return;
+
+            if (innerWidth > 850 && dashboardRoot.classList.contains("ciut")) {
+                dashboardRoot.classList.remove("ciut");
+                document.querySelectorAll(".dash-submenu").forEach(other => {
+                    const isTarget = other === submenu;
+                    other.hidden = !isTarget;
+                    const otherBtn = document.querySelector(`[aria-controls="${other.id}"]`);
+                    if (otherBtn) otherBtn.setAttribute("aria-expanded", String(isTarget));
+                });
+                syncSidebar();
+                const firstLink = submenu.querySelector("a[href]");
+                if (firstLink) firstLink.focus();
+                return;
+            }
+
             submenu.hidden = !submenu.hidden;
             button.setAttribute("aria-expanded", String(!submenu.hidden));
         };
     });
 
+    // Intercept internal dashboard links so same-hash query changes re-render without full reload
+    // and sidebar/header shortcuts clean stale query parameters.
+    dashboardRoot.addEventListener("click", event => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest("a[href]");
+        if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+
+        let target;
+        try {
+            target = new URL(link.getAttribute("href"), location.href);
+        } catch {
+            return;
+        }
+        if (target.origin !== location.origin || target.pathname !== location.pathname || !target.hash) return;
+
+        const targetPage = target.hash.slice(1);
+        const allowedPages = pagesByRole[dashboardRole];
+        if (!allowedPages.includes(targetPage)) return;
+
+        event.preventDefault();
+        const isPlainHash = link.getAttribute("href").startsWith("#");
+        const nextUrl = isPlainHash
+            ? `${location.pathname}#${targetPage}`
+            : `${target.pathname}${target.search}${target.hash}`;
+
+        if (nextUrl !== location.pathname + location.search + location.hash) {
+            history.pushState({page: targetPage}, "", nextUrl);
+        }
+        tampilkanHalaman();
+    });
+
     periksaSesiDashboard();
     window.addEventListener("hashchange", tampilkanHalaman);
+    window.addEventListener("popstate", tampilkanHalaman);
     window.addEventListener("pageshow", event => {
         if (event.persisted) periksaSesiDashboard();
     });

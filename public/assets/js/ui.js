@@ -13,9 +13,9 @@ window.MatraUI = (() => {
         date.setUTCDate(date.getUTCDate() + amount);
         return date.toISOString().slice(0,10);
     }
-    const date = value => new Date(value + "T00:00:00+07:00").toLocaleDateString("id-ID", {timeZone:"Asia/Jakarta", day:"numeric", month:"short", year:"numeric"});
+    const date = value => value ? new Date(value + "T00:00:00+07:00").toLocaleDateString("id-ID", {timeZone:"Asia/Jakarta", day:"numeric", month:"short", year:"numeric"}) : "-";
     const stamp = value => value ? new Date(value).toLocaleString("id-ID", {timeZone:"Asia/Jakarta", dateStyle:"medium", timeStyle:"short"}) + " WIB" : "Belum diproses";
-    const time = value => String(value).slice(0,5);
+    const time = value => String(value || "").slice(0,5);
     const interval = row => `${escape(date(row.occurrence_date))}<small>${escape(time(row.start_time))}–${escape(time(row.end_time))} WIB</small>`;
     const badge = status => `<span class="dash-lencana ${colors[status] || "belum"}">${escape(labels[status] || status)}</span>`;
     const empty = text => `<p class="dash-kosong">${escape(text)}</p>`;
@@ -45,23 +45,89 @@ window.MatraUI = (() => {
     function error(error) {
         return Object.values(error.errors || {}).flat().join(" ") || error.message;
     }
-    function bindForm(form, handler) {
+    function enhanceDateTime(root = document) {
+        if (!root || root.dataset?.matraDatetimeBound === "1") return;
+        if (root.dataset) root.dataset.matraDatetimeBound = "1";
+        let lastPickerAt = 0;
+        root.addEventListener("click", event => {
+            const input = event.target.closest('input[type="date"], input[type="time"]');
+            if (!input || input.disabled || input.readOnly || input.dataset.mpEnhanced) return;
+            // Skip synthetic/keyboard clicks (detail === 0) so keyboard editing stays natural.
+            if (event.detail === 0) return;
+            if (typeof input.showPicker !== "function") return;
+            const now = Date.now();
+            if (now - lastPickerAt < 250) return;
+            // Avoid double-invoking if user clicked directly on the right-edge native indicator icon.
+            const rect = input.getBoundingClientRect();
+            if (event.clientX >= rect.right - 34) return;
+            lastPickerAt = now;
+            try {
+                input.showPicker();
+            } catch {
+                // Fallback to native inline/manual editing.
+            }
+        });
+    }
+    function validateTimeRange(startEl, endEl, errorBox = null) {
+        if (!startEl || !endEl) return true;
+        const start = startEl.value;
+        const end = endEl.value;
+        const invalid = Boolean(start && end && end <= start);
+        const message = invalid ? "Waktu selesai harus setelah waktu mulai (WIB)." : "";
+        endEl.setCustomValidity(message);
+        if (errorBox && invalid) errorBox.textContent = message;
+        else if (errorBox && !invalid && errorBox.textContent === "Waktu selesai harus setelah waktu mulai (WIB).") errorBox.textContent = "";
+        return !invalid;
+    }
+    function validateDateRange(fromEl, toEl, maxDays = null, errorBox = null) {
+        if (!fromEl || !toEl) return true;
+        const from = fromEl.value;
+        const to = toEl.value;
+        let message = "";
+        if (from) toEl.min = from;
+        if (from && maxDays) toEl.max = addDays(from, maxDays);
+        if (from && to && to < from) {
+            message = "Tanggal akhir harus sama atau setelah tanggal mulai (WIB).";
+        } else if (from && to && maxDays && to > addDays(from, maxDays)) {
+            message = `Rentang tanggal maksimal ${maxDays + 1} hari (WIB).`;
+        }
+        toEl.setCustomValidity(message);
+        if (errorBox && message) errorBox.textContent = message;
+        else if (errorBox && !message && errorBox.textContent.includes("(WIB).")) errorBox.textContent = "";
+        return !message;
+    }
+    function bindForm(form, handler, options = {}) {
         let saving = false;
+        const savingLabel = options.savingLabel || "Menyimpan...";
         form.addEventListener("submit", async event => {
             event.preventDefault();
             if (saving) return;
             saving = true;
             const buttons = [...form.querySelectorAll("button")];
+            const submitButton = form.querySelector('button[type="submit"], button:not([type])');
+            const submitLabelEl = submitButton ? (submitButton.querySelector("[data-submit-label]") || submitButton) : null;
+            const originalLabel = submitLabelEl ? submitLabelEl.textContent : "";
             const errorBox = form.querySelector('[role="alert"]');
             if (errorBox) errorBox.textContent = "";
             form.setAttribute("aria-busy", "true");
             buttons.forEach(button=>{ button.disabled = true; });
-            try { await handler(Object.fromEntries(new FormData(form))); }
-            catch (failure) {
+            if (submitLabelEl && options.showSaving !== false) {
+                submitLabelEl.textContent = savingLabel;
+            }
+            let keepDisabled = false;
+            try {
+                const res = await handler(Object.fromEntries(new FormData(form)));
+                if (res && res.keepDisabled) keepDisabled = true;
+            } catch (failure) {
                 if (errorBox) errorBox.textContent = error(failure);
             } finally {
                 saving = false;
-                buttons.forEach(button=>{ button.disabled = false; });
+                if (!keepDisabled) {
+                    buttons.forEach(button=>{ button.disabled = false; });
+                    if (submitLabelEl && options.showSaving !== false) {
+                        submitLabelEl.textContent = originalLabel;
+                    }
+                }
                 form.setAttribute("aria-busy", "false");
             }
         });
@@ -85,5 +151,6 @@ window.MatraUI = (() => {
         host.innerHTML = `<div class="dash-baris-tombol"><button type="button" class="dash-tombol-garis" data-page="${data.current_page-1}" ${data.current_page <= 1 ? "disabled" : ""}>Sebelumnya</button><span>Halaman ${data.current_page} dari ${data.last_page} (${data.total} data)</span><button type="button" class="dash-tombol-garis" data-page="${data.current_page+1}" ${data.current_page >= data.last_page ? "disabled" : ""}>Berikutnya</button></div>`;
         host.querySelectorAll("[data-page]").forEach(button=>button.onclick=()=>change(Number(button.dataset.page)));
     }
-    return {escape, labels, days, today, addDays, date, stamp, time, interval, badge, empty, button, table, field, select, query, all, error, bindForm, dialog, pager};
+    document.addEventListener("DOMContentLoaded", () => enhanceDateTime(document.documentElement));
+    return {escape, labels, days, today, addDays, date, stamp, time, interval, badge, empty, button, table, field, select, query, all, error, enhanceDateTime, validateTimeRange, validateDateRange, bindForm, dialog, pager};
 })();

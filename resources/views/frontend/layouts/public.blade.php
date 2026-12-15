@@ -9,7 +9,7 @@
     @stack('head-scripts')
     <script src="{{ asset('assets/js/index.js') }}" defer></script>
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@yield('font-weights', '500;600;700')&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     @stack('head-scripts-after-styles')
 </head>
 @if (trim($__env->yieldContent('body-class')) !== '')

@@ -2088,4 +2088,87 @@ nav a:hover,nav a.active{
 /* Komponen tambahan MATRA */
 .audit-values { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 28rem; font-size: .85rem; }
 [data-workflow-page="kalender"] > section { margin-bottom: 1rem; }
-[data-password-page] { max-width: 32rem; margin: auto; }
+/* Tautan pemulihan pada panel hijau login PJ dan Admin */
+[data-login] .dash-lihat-semua {
+    color: #fff;
+    font-size: .9rem;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    min-height: 32px;
+    margin-bottom: .5rem;
+}
+[data-login] .dash-lihat-semua:hover {
+    text-decoration-thickness: 2px;
+}
+[data-login] .dash-lihat-semua:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+
+/* Formulir pemulihan pada latar putih */
+.container:has([data-password-page]) {
+    padding: 2rem 0;
+}
+.card-login:has(> [data-password-page]) {
+    width: min(100%, 30rem);
+}
+[data-password-page] {
+    padding: clamp(1rem, 4vw, 2rem);
+    color: #163653;
+    border: 1px solid #cbd3d3;
+    border-radius: 12px;
+}
+[data-password-page] .title {
+    color: #0b6b66;
+    line-height: 1.3;
+    font-weight: 600;
+}
+[data-password-page] .input-box {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: .5rem;
+    margin: 1.25rem 0;
+    text-align: left;
+}
+[data-password-page] .input-box label {
+    position: static;
+    transform: none;
+    padding: 0;
+    color: inherit;
+    font-size: .95rem;
+    font-weight: 600;
+    pointer-events: auto;
+}
+[data-password-page] .input {
+    color: inherit;
+    border: 1px solid #61768a;
+    font-size: 1rem;
+}
+[data-password-page] .btn-submit {
+    background: #0b6b66;
+    border-color: transparent;
+    color: white;
+    min-height: 44px;
+    margin-bottom: 1rem;
+}
+[data-password-page] .btn-submit:enabled:hover {
+    background: #075450;
+}
+[data-password-page] .btn-submit:disabled {
+    background: #526476;
+    opacity: 1;
+    cursor: not-allowed;
+}
+[data-password-page] a,
+[data-password-page] [role="status"] {
+    color: #0b6b66;
+}
+[data-password-page] [role="status"]:not(:empty),
+[data-password-page] [role="alert"]:not(:empty) {
+    margin-bottom: 1rem;
+    line-height: 1.5;
+}
+[data-password-page] :focus-visible {
+    outline: 2px solid #0b6b66;
+    outline-offset: 3px;
+}

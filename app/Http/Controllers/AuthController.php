@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -24,9 +25,10 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string'],
+            'role' => ['sometimes', 'string', Rule::in([User::ROLE_ADMIN, User::ROLE_PJ])],
         ]);
 
-        $credentials['role'] = [User::ROLE_ADMIN, User::ROLE_PJ];
+        $credentials['role'] = $credentials['role'] ?? [User::ROLE_ADMIN, User::ROLE_PJ];
 
         if (! Auth::guard('web')->attempt($credentials)) {
             return response()->json([

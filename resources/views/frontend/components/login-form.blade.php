@@ -23,7 +23,7 @@
                     <a class="{{ $isPj ? 'auth-role-tab' : 'auth-role-tab-active' }}" href="loginAdmin.html">Login Admin</a>
                 </div>
                 <div class="card-login-login">
-                    <form action="/api/login" method="post" class="form-login" data-login>
+                    <form action="/api/login" method="post" class="form-login" data-login data-login-role="{{ $isPj ? 'PJ' : 'ADMIN' }}">
                         <h1 class="title">Masuk dengan akun {{ $role }} Anda</h1>
                         <div class="input-box">
                             <input id="{{ $inputPrefix }}-email" type="email" name="email" class="input" autocomplete="username" maxlength="255" required>

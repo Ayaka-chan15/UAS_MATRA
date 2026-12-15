@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'MATRA')</title>
+    @include('partials.favicon')
     @stack('meta')
     @stack('head-scripts')
     <script src="{{ asset('assets/js/index.js') }}" defer></script>

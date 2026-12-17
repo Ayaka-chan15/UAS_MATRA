@@ -56,7 +56,7 @@ class ScheduleOccurrence extends Model
 
     public function confirmedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'confirmed_by', 'id');
+        return $this->belongsTo(User::class, 'confirmed_by', 'id')->withTrashed();
     }
 
     public function bookingRequests(): HasMany

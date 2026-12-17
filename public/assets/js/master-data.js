@@ -12,7 +12,7 @@ window.MatraMaster = (() => {
     };
 
     function handles(page, role) {
-        return role === "ADMIN" ? Object.hasOwn(configs, page) : role === "PJ" && page === "identitas";
+        return MatraAuth.isAdminRole(role) ? Object.hasOwn(configs, page) : role === "PJ" && page === "identitas";
     }
 
     async function all(resource) {
@@ -43,10 +43,15 @@ window.MatraMaster = (() => {
         return `${escape(row.effective_from)} sampai ${row.effective_to ? escape(row.effective_to) : "tanpa tanggal akhir"}`;
     }
 
-    function formNote(page, editing) {
-        if (page === "akun") return editing
-            ? "Perbarui nama, email, dan nomor telepon. Role serta password mengikuti akun yang sudah dibuat."
-            : "Isi identitas dan password awal akun. Akun PJ memerlukan penugasan mata kuliah agar bisa mengelola jadwalnya.";
+    function formNote(page, editing, isSuperAdmin = false) {
+        if (page === "akun") {
+            if (editing) {
+                return "Perbarui nama, email, dan nomor telepon. Role serta password mengikuti akun yang sudah dibuat.";
+            }
+            return isSuperAdmin
+                ? "Isi identitas, role (PJ atau Admin), dan password awal akun. Akun Super Admin hanya dapat dibuat melalui perintah konsol server."
+                : "Isi identitas dan password awal akun PJ. Hanya Super Admin yang dapat membuat akun Admin.";
+        }
         if (page === "penugasan") return editing
             ? "Perbarui periode tugas. Kode, akun PJ, dan mata kuliah mengikuti penugasan awal."
             : "Pilih akun PJ dan mata kuliah yang sudah dicatat, lalu tentukan periode tugasnya. Kode memakai huruf, angka, tanda hubung, atau garis bawah.";
@@ -57,7 +62,7 @@ window.MatraMaster = (() => {
 
     function cells(page, row) {
         switch (page) {
-            case "akun": return [escape(row.name), escape(row.email), escape(row.role)];
+            case "akun": return [escape(row.name), escape(row.email), escape(MatraAuth.roleLabel(row.role))];
             case "matakuliah": return [escape(row.subject_code), escape(row.name)];
             case "dosen": return [escape(row.lecturer_code), escape(row.name)];
             case "fasilitas": return [escape(row.room_code), escape(row.type), `${escape(row.building || "-")}<small>Lantai ${escape(row.floor ?? "-")}</small>`, `${escape(row.capacity)} orang`, row.facilities?.length ? row.facilities.map(escape).join(", ") : "Belum dicatat"];
@@ -67,13 +72,21 @@ window.MatraMaster = (() => {
 
     function render(container, page) {
         const mine = page === "identitas";
+        const isSuperAdmin = MatraAuth.isSuperAdmin(MatraAuth.user?.role);
         const config = mine ? {resource: "my-assignments", title: "Identitas & penugasan saya"} : configs[page];
+        const subtitle = mine
+            ? "Admin menentukan mata kuliah dan periode tugas Anda. Kewenangan berlaku pada tanggal pertemuan yang tercakup dalam periode tersebut."
+            : page === "akun"
+                ? (isSuperAdmin
+                    ? "Sebagai Super Admin, Anda dapat mengelola akun PJ dan akun Admin (tambah, ubah nama/email/telepon, dan hapus). Akun Super Admin tidak dikelola melalui menu ini."
+                    : "Admin mengelola akun PJ. Hanya Super Admin yang dapat melihat, menambah, mengubah, atau menghapus akun Admin.")
+                : "Data pada halaman ini tersimpan di database dan digunakan oleh jadwal serta peminjaman MATRA.";
         const view = document.createElement("section");
         view.className = "dash-panel master-data";
         view.dataset.masterPage = page;
         view.innerHTML = `<div class="dash-panel-kepala"><h2 class="dash-panel-judul">${config.title}</h2><div class="master-actions"><button type="button" class="dash-tombol-garis" data-master-action="refresh">Perbarui data</button>${mine ? "" : `<button type="button" class="dash-tombol-utama" data-master-action="create">Tambah ${config.singular}</button>`}</div></div>
-            <p class="dash-keterangan">${mine ? "Admin menentukan mata kuliah dan periode tugas Anda. Kewenangan berlaku pada tanggal pertemuan yang tercakup dalam periode tersebut." : "Data pada halaman ini tersimpan di database dan digunakan oleh jadwal serta peminjaman MATRA."}</p>
-            ${mine ? `<div class="dash-identitas"><span>Nama</span><strong>${escape(MatraAuth.user.name)}</strong></div><div class="dash-identitas"><span>Role</span><strong>${escape(MatraAuth.user.role)}</strong></div>` : ""}
+            <p class="dash-keterangan">${subtitle}</p>
+            ${mine ? `<div class="dash-identitas"><span>Nama</span><strong>${escape(MatraAuth.user.name)}</strong></div><div class="dash-identitas"><span>Role</span><strong>${escape(MatraAuth.roleLabel(MatraAuth.user.role))}</strong></div>` : ""}
             <p data-master-feedback role="status" aria-live="polite"></p>
             <div data-master-results aria-busy="true"></div>
             <div class="dash-baris-tombol" data-master-pagination></div>`;
@@ -85,11 +98,12 @@ window.MatraMaster = (() => {
         let loading = false;
         let opening = false;
         let sequence = 0;
+        let rowCache = new Map();
         const active = () => view.isConnected;
 
         function errorText(error) {
             if (error.status === 401) {
-                window.location.replace(MatraAuth.user?.role === "ADMIN" ? "/loginAdmin.html" : "/loginPJ.html");
+                window.location.replace(MatraAuth.isAdminRole(MatraAuth.user?.role) ? "/loginAdmin.html" : "/loginPJ.html");
                 return "Sesi telah berakhir. Silakan login kembali.";
             }
             return Object.values(error.errors || {}).flat().join(" ") || error.message;
@@ -109,6 +123,7 @@ window.MatraMaster = (() => {
                     await load();
                     return;
                 }
+                rowCache = new Map();
                 if (!data.data.length) {
                     results.innerHTML = `<p class="dash-kosong">${mine ? "Anda belum memiliki penugasan mata kuliah. Hubungi Admin untuk mendapatkan penugasan." : `Belum ada ${config.singular}. Gunakan tombol Tambah ${config.singular} untuk mencatat data pertama.`}</p>`;
                 } else {
@@ -116,8 +131,18 @@ window.MatraMaster = (() => {
                     results.innerHTML = `<div class="dash-tabel-wadah"><table class="dash-tabel"><thead><tr>${columns.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${data.data.map((row) => {
                         const values = mine ? [escape(row.pj_code), `${escape(row.subject?.name || row.subject_code)}<small>${escape(row.subject_code)}</small>`, period(row)] : cells(page, row);
                         if (!mine) {
-                            const id = escape(row[config.key]);
-                            values.push(`<div class="master-actions"><button type="button" class="dash-tombol-garis" data-master-action="edit" data-id="${id}">Ubah</button>${page === "akun" && row.role === "ADMIN" ? '<span>Akun Admin dilindungi</span>' : `<button type="button" class="dash-tombol-merah" data-master-action="delete" data-id="${id}">Hapus</button>`}</div>`);
+                            const rawKey = String(row[config.key]);
+                            rowCache.set(rawKey, row);
+                            const id = escape(rawKey);
+                            let actionsHtml;
+                            if (page === "akun" && row.role === "SUPER_ADMIN") {
+                                actionsHtml = '<span>Akun Super Admin dilindungi</span>';
+                            } else if (page === "akun" && row.role === "ADMIN" && !isSuperAdmin) {
+                                actionsHtml = '<span>Khusus Super Admin</span>';
+                            } else {
+                                actionsHtml = `<button type="button" class="dash-tombol-garis" data-master-action="edit" data-id="${id}">Ubah</button><button type="button" class="dash-tombol-merah" data-master-action="delete" data-id="${id}">Hapus</button>`;
+                            }
+                            values.push(`<div class="master-actions">${actionsHtml}</div>`);
                         }
                         return `<tr>${values.map((value) => `<td>${value}</td>`).join("")}</tr>`;
                     }).join("")}</tbody></table></div>`;
@@ -153,7 +178,11 @@ window.MatraMaster = (() => {
                     fields.push(input("phone", "Nomor telepon (opsional)", row.phone, "tel", 'maxlength="255"'));
                     if (!id) {
                         fields.push(input("password", "Password awal (minimal 8 karakter)", "", "password", 'required minlength="8" maxlength="72" autocomplete="new-password"'));
-                        fields.push(select("role", "Role", [["PJ", "PJ"], ["ADMIN", "ADMIN"]], "PJ"));
+                        if (isSuperAdmin) {
+                            fields.push(select("role", "Role", [["PJ", "PJ"], ["ADMIN", "Admin"]], "PJ"));
+                        } else {
+                            fields.push('<input type="hidden" name="role" value="PJ"><label for="master-role-display">Role</label><input id="master-role-display" type="text" value="PJ" readonly>');
+                        }
                     }
                 } else if (page === "matakuliah" || page === "dosen") {
                     fields.push(input(config.key, "Kode", row[config.key], "text", `required maxlength="255" ${codePattern}`));
@@ -176,7 +205,7 @@ window.MatraMaster = (() => {
                 }
                 const dialog = document.getElementById("dialogDashboard");
                 dialog.setAttribute("aria-labelledby", "master-dialog-title");
-                dialog.innerHTML = `<h2 id="master-dialog-title">${id ? "Ubah" : "Tambah"} ${config.singular}</h2><p>${formNote(page, Boolean(id))}</p><form class="dash-form master-form">${fields.map(field).join("")}<p class="penuh master-error" role="alert" data-master-form-error></p><div class="dash-baris-tombol penuh"><button type="submit" class="dash-tombol-utama">Simpan</button><button type="button" class="dash-tombol-garis" data-master-cancel>Batal</button></div></form>`;
+                dialog.innerHTML = `<h2 id="master-dialog-title">${id ? "Ubah" : "Tambah"} ${config.singular}</h2><p>${formNote(page, Boolean(id), isSuperAdmin)}</p><form class="dash-form master-form">${fields.map(field).join("")}<p class="penuh master-error" role="alert" data-master-form-error></p><div class="dash-baris-tombol penuh"><button type="submit" class="dash-tombol-utama">Simpan</button><button type="button" class="dash-tombol-garis" data-master-cancel>Batal</button></div></form>`;
                 feedback.textContent = "";
                 dialog.showModal();
                 const form = dialog.querySelector("form");
@@ -255,7 +284,20 @@ window.MatraMaster = (() => {
         function remove(id) {
             const dialog = document.getElementById("dialogDashboard");
             dialog.setAttribute("aria-labelledby", "master-dialog-title");
-            dialog.innerHTML = `<h2 id="master-dialog-title">Hapus ${config.singular}?</h2><p>Kode atau ID: <strong>${escape(id)}</strong>. ${page === "penugasan" ? "Penugasan ini akan dihapus dan kewenangan PJ dari penugasan tersebut dicabut." : "Penghapusan ditolak jika data masih digunakan oleh jadwal, penugasan, atau peminjaman."}</p><form><p class="master-error" role="alert" data-master-form-error></p><div class="dash-baris-tombol"><button type="submit" class="dash-tombol-merah">Hapus data</button><button type="button" class="dash-tombol-garis" data-master-cancel>Batal</button></div></form>`;
+            const target = rowCache.get(String(id));
+            let heading = `Hapus ${config.singular}?`;
+            let bodyText = `Kode atau ID: <strong>${escape(id)}</strong>. ${page === "penugasan" ? "Penugasan ini akan dihapus dan kewenangan PJ dari penugasan tersebut dicabut." : "Penghapusan ditolak jika data masih digunakan oleh jadwal, penugasan, atau peminjaman."}`;
+
+            if (page === "akun" && target) {
+                const roleName = MatraAuth.roleLabel(target.role);
+                heading = `Hapus akun ${roleName}?`;
+                const policyNote = target.role === "ADMIN"
+                    ? "Sesi aktif dan token reset akun ini akan dicabut segera. Jika akun memiliki riwayat persetujuan atau audit, akun akan dihapus secara logis agar histori tetap terjaga."
+                    : "Penghapusan ditolak jika akun PJ masih memiliki penugasan, konfirmasi, atau pengajuan peminjaman.";
+                bodyText = `Target: <strong>${escape(target.name)}</strong> (${escape(target.email)}) · Peran: <strong>${escape(roleName)}</strong> · ID #${escape(id)}. ${policyNote}`;
+            }
+
+            dialog.innerHTML = `<h2 id="master-dialog-title">${heading}</h2><p>${bodyText}</p><form><p class="master-error" role="alert" data-master-form-error></p><div class="dash-baris-tombol"><button type="submit" class="dash-tombol-merah">Hapus data</button><button type="button" class="dash-tombol-garis" data-master-cancel>Batal</button></div></form>`;
             dialog.showModal();
             dialog.querySelector("[data-master-cancel]").focus();
             bindMutation(dialog, dialog.querySelector("form"), async () => {

@@ -35,7 +35,7 @@ class Audit
             }
         });
         $class::updated(function (Model $model) {
-            $changed = array_values(array_diff(array_keys($model->getChanges()), ['updated_at', 'password', 'remember_token']));
+            $changed = array_values(array_diff(array_keys($model->getChanges()), ['updated_at', 'deleted_at', 'password', 'remember_token']));
             if (auth()->check() && $changed) {
                 self::record('UPDATE', class_basename($model), $model->getKey(), $model->getRawOriginal(), $model->getAttributes() + ['changed_fields' => $changed]);
             }

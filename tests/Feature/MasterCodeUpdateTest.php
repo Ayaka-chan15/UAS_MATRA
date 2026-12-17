@@ -189,7 +189,7 @@ class MasterCodeUpdateTest extends TestCase
     public function test_referenced_code_update_is_safely_blocked_before_cascade_migration(): void
     {
         // Roll back only the ON UPDATE CASCADE migration to simulate the live schema before migration
-        Artisan::call('migrate:rollback', ['--step' => 1]);
+        Artisan::call('migrate:rollback', ['--path' => 'database/migrations/2026_12_15_000001_add_on_update_cascade_to_master_code_foreign_keys.php']);
 
         Subject::create(['subject_code' => 'PRE-01', 'name' => 'Pra Migrasi']);
         Pj::create(['pj_code' => 'PJ-PRE', 'user_id' => $this->pj->id, 'subject_code' => 'PRE-01', 'effective_from' => '2026-12-01']);

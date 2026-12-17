@@ -39,6 +39,61 @@ document.querySelectorAll(".input").forEach(input => {
     syncFocusState();
 });
 
+document.querySelectorAll("[data-faq-accordion] details.faq-card").forEach(card => {
+    const summary = card.querySelector("summary.faq-trigger");
+    const body = card.querySelector(".faq-body");
+    if (!summary || !body) return;
+    let animation = null;
+
+    summary.addEventListener("click", event => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || typeof body.animate !== "function") {
+            return;
+        }
+        event.preventDefault();
+        if (animation) {
+            animation.cancel();
+            animation = null;
+        }
+
+        const isClosing = card.open;
+        if (isClosing) {
+            card.classList.add("is-closing");
+            const startHeight = body.offsetHeight;
+            animation = body.animate(
+                [{height: `${startHeight}px`, opacity: 1}, {height: "0px", opacity: 0}],
+                {duration: 210, easing: "cubic-bezier(0.22, 1, 0.36, 1)"},
+            );
+            animation.onfinish = () => {
+                card.classList.remove("is-closing");
+                card.open = false;
+                body.style.height = "";
+                animation = null;
+            };
+            animation.oncancel = () => {
+                card.classList.remove("is-closing");
+                body.style.height = "";
+                animation = null;
+            };
+        } else {
+            card.classList.remove("is-closing");
+            card.open = true;
+            const targetHeight = body.scrollHeight;
+            animation = body.animate(
+                [{height: "0px", opacity: 0}, {height: `${targetHeight}px`, opacity: 1}],
+                {duration: 230, easing: "cubic-bezier(0.22, 1, 0.36, 1)"},
+            );
+            animation.onfinish = () => {
+                body.style.height = "";
+                animation = null;
+            };
+            animation.oncancel = () => {
+                body.style.height = "";
+                animation = null;
+            };
+        }
+    });
+});
+
 const dashboardRoot = document.querySelector("#dashboardPJ, #dashboardAdmin");
 const dashboardContent = document.getElementById("isiDashboard");
 const dashboardRole = dashboardRoot?.id === "dashboardPJ" ? "PJ" : "ADMIN";
@@ -152,7 +207,8 @@ function tampilkanHalaman() {
     if (!dashboardContent || !MatraAuth.user) return;
 
     const pageRole = MatraAuth.user.role;
-    const allowedPages = pagesByRole[pageRole === "ADMIN" ? "ADMIN" : "PJ"];
+    const isAdminUser = MatraAuth.isAdminRole(pageRole);
+    const allowedPages = pagesByRole[isAdminUser ? "ADMIN" : "PJ"];
     let page = location.hash.slice(1) || "beranda";
 
     if (!allowedPages.includes(page)) page = "beranda";
@@ -217,15 +273,34 @@ async function periksaSesiDashboard(background = false) {
             return;
         }
 
-        if (user.role !== dashboardRole) {
+        const roleMatches = dashboardRole === "ADMIN"
+            ? MatraAuth.isAdminRole(user.role)
+            : user.role === "PJ";
+
+        if (!roleMatches) {
             location.replace(MatraAuth.dashboardUrl(user.role));
             return;
         }
 
-        document.querySelector(".dash-portal-nama").textContent = user.name;
+        const isSuper = MatraAuth.isSuperAdmin(user.role);
+        dashboardRoot.dataset.userRole = user.role;
+        const portalNama = document.querySelector(".dash-portal-nama");
+        if (portalNama) portalNama.textContent = user.name;
+        if (dashboardRole === "ADMIN") {
+            const portalLabel = document.querySelector(".dash-portal-label");
+            const portalKet = document.querySelector(".dash-portal-ket");
+            const headerJejak = document.querySelector(".dash-jejak");
+            const headerJudul = document.querySelector(".dash-judul-halaman");
+            const avatar = document.querySelector(".dash-avatar");
+            if (portalLabel) portalLabel.textContent = isSuper ? "PORTAL SUPER ADMIN" : "PORTAL ADMIN";
+            if (portalKet) portalKet.textContent = isSuper ? "Super Admin · Kelola sistem & akun Admin" : "Akses sesuai kewenangan";
+            if (headerJejak) headerJejak.textContent = isSuper ? "MATRA / Super Administrator" : "MATRA / Administrator";
+            if (headerJudul) headerJudul.textContent = isSuper ? "Dashboard Super Admin" : "Dashboard Admin";
+            if (avatar) avatar.textContent = isSuper ? "SA" : "AD";
+        }
         dashboardContent.querySelector("[data-session-error]")?.remove();
 
-        if (background && previousUser?.id === user.id) return;
+        if (background && previousUser?.id === user.id && previousUser?.role === user.role) return;
 
         const dialog = document.getElementById("dialogDashboard");
         if (dialog.open) dialog.close();

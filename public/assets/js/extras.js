@@ -96,7 +96,7 @@ window.MatraExtras = (() => {
         }
         const str = String(value);
         if (key === "status" && ui.labels[str]) return ui.labels[str];
-        if (key === "role") return str === "ADMIN" ? "Admin" : str === "PJ" ? "PJ" : str;
+        if (key === "role") return str === "SUPER_ADMIN" ? "Super Admin" : str === "ADMIN" ? "Admin" : str === "PJ" ? "PJ" : str;
         if (key === "day_of_week" && ui.days[Number(str)]) return ui.days[Number(str)];
         if ((key.endsWith("_at") || key === "confirmation_deadline") && !Number.isNaN(Date.parse(str))) {
             return ui.stamp(str);
@@ -178,7 +178,7 @@ window.MatraExtras = (() => {
 
         const form = view.querySelector("form");
         const statusBox = view.querySelector("[data-password-status]");
-        const targetLogin = MatraAuth.user?.role === "ADMIN" ? "/loginAdmin.html" : "/loginPJ.html";
+        const targetLogin = MatraAuth.isAdminRole(MatraAuth.user?.role) ? "/loginAdmin.html" : "/loginPJ.html";
 
         ui.bindForm(form, async values => {
             if (statusBox) statusBox.textContent = "";

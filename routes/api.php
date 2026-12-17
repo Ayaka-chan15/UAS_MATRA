@@ -33,7 +33,7 @@ Route::prefix('public')->group(function () {
     Route::get('occurrences/{occurrence}', [PublicController::class, 'occurrence'])->whereNumber('occurrence');
 });
 
-Route::middleware(['web', 'auth:web', CheckPasswordSession::class, 'role:ADMIN,PJ'])->group(function () {
+Route::middleware(['web', 'auth:web', CheckPasswordSession::class, 'role:SUPER_ADMIN,ADMIN,PJ'])->group(function () {
     Route::post('change-password', [PasswordController::class, 'change'])->middleware('throttle:10,1');
     Route::get('me', [AuthController::class, 'me']);
     Route::post('logout', [AuthController::class, 'logout']);
@@ -43,7 +43,7 @@ Route::middleware(['web', 'auth:web', CheckPasswordSession::class, 'role:ADMIN,P
     Route::get('booking-requests/{booking}', [BookingRequestController::class, 'show'])->whereNumber('booking');
 });
 
-Route::middleware(['web', 'auth:web', CheckPasswordSession::class, 'role:ADMIN'])->group(function () {
+Route::middleware(['web', 'auth:web', CheckPasswordSession::class, 'role:SUPER_ADMIN,ADMIN'])->group(function () {
     Route::get('users', [UserController::class, 'index']);
     Route::post('users', [UserController::class, 'store']);
     Route::get('users/{userId}', [UserController::class, 'show'])

@@ -24,7 +24,7 @@ foreach ([
     Route::view('/'.$page.'.html', 'frontend.pages.'.$view);
 }
 
-foreach (['dashboardPJ' => ['dashboard-pj', 'PJ'], 'dashboardAdmin' => ['dashboard-admin', 'ADMIN']] as $page => [$view, $role]) {
+foreach (['dashboardPJ' => ['dashboard-pj', 'PJ'], 'dashboardAdmin' => ['dashboard-admin', 'ADMIN,SUPER_ADMIN']] as $page => [$view, $role]) {
     Route::get('/'.$page.'.html', function () use ($view) {
         return response()->view('frontend.pages.'.$view, [], 200, [
             'Cache-Control' => 'no-store',

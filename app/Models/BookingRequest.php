@@ -45,11 +45,11 @@ class BookingRequest extends Model
 
     public function requester(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'requested_by', 'id');
+        return $this->belongsTo(User::class, 'requested_by', 'id')->withTrashed();
     }
 
     public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reviewed_by', 'id');
+        return $this->belongsTo(User::class, 'reviewed_by', 'id')->withTrashed();
     }
 }

@@ -63,6 +63,21 @@ window.MatraAuth = (() => {
         return user;
     }
 
+    function isAdminRole(role) {
+        return role === "ADMIN" || role === "SUPER_ADMIN";
+    }
+
+    function isSuperAdmin(role) {
+        return role === "SUPER_ADMIN";
+    }
+
+    function roleLabel(role) {
+        if (role === "SUPER_ADMIN") return "Super Admin";
+        if (role === "ADMIN") return "Admin";
+        if (role === "PJ") return "PJ";
+        return String(role || "-");
+    }
+
     function dashboardUrl(role) {
         const params = new URLSearchParams(location.search);
         if (role === "PJ" && /^\d+$/.test(params.get("occurrence") || "")) {
@@ -71,7 +86,7 @@ window.MatraAuth = (() => {
         if (role === "PJ" && params.get("room") && params.get("date") && params.get("start") && params.get("end")) {
             return "/dashboardPJ.html?" + new URLSearchParams({room:params.get("room"),date:params.get("date"),start:params.get("start"),end:params.get("end")}) + "#ajukan";
         }
-        return role === "ADMIN" ? "/dashboardAdmin.html" : "/dashboardPJ.html";
+        return isAdminRole(role) ? "/dashboardAdmin.html" : "/dashboardPJ.html";
     }
 
     async function logout() {
@@ -83,7 +98,7 @@ window.MatraAuth = (() => {
         user = null;
     }
 
-    return {request, currentUser, dashboardUrl, logout, get user() { return user; }};
+    return {request, currentUser, dashboardUrl, logout, isAdminRole, isSuperAdmin, roleLabel, get user() { return user; }};
 })();
 
 document.addEventListener("DOMContentLoaded", () => {

@@ -28,7 +28,11 @@ class AuthController extends Controller
             'role' => ['sometimes', 'string', Rule::in([User::ROLE_ADMIN, User::ROLE_PJ])],
         ]);
 
-        $credentials['role'] = $credentials['role'] ?? [User::ROLE_ADMIN, User::ROLE_PJ];
+        $credentials['role'] = match ($credentials['role'] ?? null) {
+            User::ROLE_ADMIN => User::ADMIN_ROLES,
+            User::ROLE_PJ => [User::ROLE_PJ],
+            default => [User::ROLE_SUPER_ADMIN, User::ROLE_ADMIN, User::ROLE_PJ],
+        };
 
         if (! Auth::guard('web')->attempt($credentials)) {
             return response()->json([

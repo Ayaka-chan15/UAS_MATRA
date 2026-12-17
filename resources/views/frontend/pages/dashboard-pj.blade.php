@@ -3,13 +3,13 @@
 @section('title', 'Matra - Dashboard PJ')
 
 @push('head-scripts')
-<script src="{{ asset('assets/js/auth.js') }}" defer></script>
+<script src="{{ asset('assets/js/auth.js') }}?v={{ filemtime(public_path('assets/js/auth.js')) }}" defer></script>
 <script src="{{ asset('assets/js/ui.js') }}" defer></script>
 <script src="{{ asset('assets/js/pickers.js') }}" defer></script>
 <script src="{{ asset('assets/js/rooms.js') }}" defer></script>
-<script src="{{ asset('assets/js/extras.js') }}" defer></script>
-<script src="{{ asset('assets/js/workflow.js') }}" defer></script>
-<script src="{{ asset('assets/js/master-data.js') }}" defer></script>
+<script src="{{ asset('assets/js/extras.js') }}?v={{ filemtime(public_path('assets/js/extras.js')) }}" defer></script>
+<script src="{{ asset('assets/js/workflow.js') }}?v={{ filemtime(public_path('assets/js/workflow.js')) }}" defer></script>
+<script src="{{ asset('assets/js/master-data.js') }}?v={{ filemtime(public_path('assets/js/master-data.js')) }}" defer></script>
 @endpush
 
 @section('content')

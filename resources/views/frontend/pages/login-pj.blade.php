@@ -4,7 +4,7 @@
 @section('body-class', 'auth-page')
 
 @push('head-scripts')
-<script src="{{ asset('assets/js/auth.js') }}" defer></script>
+<script src="{{ asset('assets/js/auth.js') }}?v={{ filemtime(public_path('assets/js/auth.js')) }}" defer></script>
 @endpush
 
 @section('content')

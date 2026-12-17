@@ -34,7 +34,7 @@ class PJController extends Controller
     {
         $data = $request->validate([
             'pj_code' => ['required', 'alpha_dash:ascii', 'max:255', Rule::unique('pj', 'pj_code')],
-            'user_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', User::ROLE_PJ)],
+            'user_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', User::ROLE_PJ)->whereNull('deleted_at')],
             'subject_code' => ['required', 'string', 'exists:subjects,subject_code'],
             'effective_from' => ['required', 'date_format:Y-m-d'],
             'effective_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:effective_from'],

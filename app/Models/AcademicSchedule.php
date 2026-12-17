@@ -47,6 +47,11 @@ class AcademicSchedule extends Model
         return $this->belongsTo(Room::class, 'room_code', 'room_code');
     }
 
+    public function cancelledBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by', 'id')->withTrashed();
+    }
+
     public function occurrences(): HasMany
     {
         return $this->hasMany(ScheduleOccurrence::class, 'academic_schedule_id', 'id');

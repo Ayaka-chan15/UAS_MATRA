@@ -5,7 +5,7 @@ window.MatraWorkflow = (() => {
         view.className = "live-data";
         view.dataset.workflowPage = page;
         container.append(view);
-        const admin = MatraAuth.user.role === "ADMIN";
+        const admin = MatraAuth.isAdminRole(MatraAuth.user.role);
         const context = admin ? "ADMIN" : "PJ";
 
         if (page === "cari") { MatraRooms.mountSearch(view, {privateView: true, context: "PJ"}); return; }

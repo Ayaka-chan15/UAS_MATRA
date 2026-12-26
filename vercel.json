@@ -1,3 +1,12 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "node scripts/build-static.mjs",
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/daftar.html", "destination": "/jadwalRuangan.html", "permanent": false },
+    { "source": "/dasborPJ.html", "destination": "/dashboardPJ.html", "permanent": false },
+    { "source": "/rincianKelas.html", "destination": "/cariRuang&Lab.html", "permanent": false }
+  ]
 }

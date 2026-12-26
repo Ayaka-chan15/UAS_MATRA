@@ -36,6 +36,30 @@ Buka alamat server demo yang dibagikan tim. Pilih halaman login sesuai peran. Ji
 
 Gunakan data simulasi selama demo. Jangan memasukkan data pribadi atau memakai kata sandi demo di sistem lain.
 
+## Versi statis di Vercel
+
+[matra-dev.vercel.app](https://matra-dev.vercel.app/) menyajikan MATRA tanpa PHP dan MySQL. Halamannya dirender dari templat Blade yang sama, sedangkan `/api/*` dijalankan di browser oleh [static-api.js](static-site/js/static-api.js) dengan aturan yang mengikuti controller Laravel.
+
+- Data tersimpan di browser masing-masing pengunjung dan tidak dibagikan ke perangkat lain. Tombol **Atur ulang data demo** mengembalikan data contoh.
+- Halaman login menyediakan tombol akun demo (PJ, Admin, dan Super Admin). Sesi berlaku per tab, jadi alur tiga akun dapat dicoba dengan tiga tab di browser yang sama.
+- Reset password lewat email tidak tersedia.
+
+Vercel menjalankan `node scripts/build-static.mjs` sesuai [vercel.json](vercel.json) setiap kali ada push. Perubahan CSS, JavaScript, dan gambar di [public](public) ikut tayang otomatis. Setelah mengubah templat Blade, render ulang halamannya lalu commit hasilnya:
+
+```powershell
+php artisan matra:export-static
+git add static-site
+```
+
+Untuk memeriksa hasilnya di komputer sendiri:
+
+```powershell
+node scripts/build-static.mjs
+npx serve dist
+```
+
+Jika aturan di controller berubah, sesuaikan juga `static-api.js`.
+
 ## Kebutuhan perangkat lunak
 
 | Komponen | Kebutuhan |
